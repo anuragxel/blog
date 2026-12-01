@@ -1,31 +1,107 @@
+<style>
+  #attention-directions .ad-control {
+    display: block;
+    max-width: 430px;
+    margin-bottom: 22px;
+    font-size: 14px;
+  }
+  #attention-directions .ad-control > span {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #attention-directions .ad-headings,
+  #attention-directions .ad-match {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    align-items: center;
+    gap: 10px;
+  }
+  #attention-directions .ad-headings {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--cv-muted);
+  }
+  #attention-directions .ad-match {
+    margin: 14px 0;
+  }
+  #attention-directions .ad-token {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  #attention-directions .ad-score output {
+    display: block;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  #attention-directions .ad-reason {
+    min-height: 60px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--cv-muted);
+  }
+  #attention-directions .ad-equation {
+    margin-top: 8px;
+    color: var(--cv-ink);
+  }
+  @media (max-width: 760px) {
+    #attention-directions .ad-token {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
 <figure
   class="choice-vis"
   id="attention-directions"
-  aria-label="Build directed lookup requests and compare separate versus shared query and key projections"
+  aria-label="Compare a triangle querying a circle with a circle querying a triangle"
 >
-  <div class="cv-controls" role="group" aria-label="Requested reads">
-    <button type="button" data-link="0" aria-pressed="true">A reads B</button>
-    <button type="button" data-link="1" aria-pressed="false">B reads C</button>
-    <button type="button" data-link="2" aria-pressed="false">C reads A</button>
-    <span class="cv-note">Click a button to add or remove an arrow.</span>
-  </div>
+  <p class="cv-intro">
+    A triangle token looks for a circle token. Must the circle match the triangle just as strongly?
+  </p>
+  <label class="ad-control" for="direction-score">
+    <span>Triangle querying circle: match score <output data-forward-score>1.5</output></span>
+    <input id="direction-score" type="range" min="0" max="2" step="0.1" value="1.5" />
+    <span class="cv-note">Higher score means a stronger match, before softmax.</span>
+  </label>
   <div class="cv-pair">
     <section class="cv-panel" data-kind="separate">
-      <h4>Separate Q and K</h4>
-      <div class="cv-drawing"></div>
+      <h4>Separate Q and K: no</h4>
+      <div class="cv-note">The reverse match can stay weak.</div>
+      <div class="ad-headings">
+        <span>Query from</span><span>Key from</span><span>Match score</span>
+      </div>
+      <div class="ad-matches"></div>
+      <div class="ad-reason">
+        Each token can have different query and key vectors. Reversing the lookup compares a different
+        pair of vectors.
+        <div class="ad-equation"></div>
+      </div>
     </section>
     <section class="cv-panel" data-kind="shared">
-      <h4>Shared Q and K</h4>
-      <div class="cv-drawing"></div>
+      <h4>Shared Q and K: yes</h4>
+      <div class="cv-note">Both directions must have the same score.</div>
+      <div class="ad-headings">
+        <span>Query from</span><span>Key from</span><span>Match score</span>
+      </div>
+      <div class="ad-matches"></div>
+      <div class="ad-reason">
+        Each token uses the same vector for Q and K. Reversing the lookup just reverses the same dot
+        product.
+        <div class="ad-equation"></div>
+      </div>
     </section>
   </div>
   <figcaption>
-    Shared Q/K gives both directions the same score. Dashed arrows show the extra connections.
-    Scores are before softmax; self-connections aren't drawn.
+    This constraint is on match scores. The final attention weights can still differ because softmax
+    normalizes each query's row separately.
   </figcaption>
   <noscript
-    >Separate query and key projections allow directed scores. Shared projections make the raw score
-    matrix symmetric, so every preferred direction has an equally scored reverse.</noscript
+    >Separate query/key projections allow a triangle-to-circle score of 1.5 and a circle-to-triangle
+    score of 0.2. Shared projections force those scores to be equal.</noscript
   >
 </figure>
 <script

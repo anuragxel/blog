@@ -3,7 +3,6 @@
     --cv-ink: #18181b;
     --cv-muted: #52525b;
     --cv-line: #dedee3;
-    --cv-bg: #fafaf9;
     position: relative;
     left: 50%;
     transform: translateX(-50%);
@@ -11,26 +10,19 @@
     max-width: none;
     margin: 2rem 0;
     padding: 20px;
-    font: 14px/1.5 var(--font-body);
+    font: 16px/1.5 var(--font-body);
     color: var(--cv-ink);
   }
   .choice-vis * {
     box-sizing: border-box;
   }
-  .choice-vis .cv-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
   .choice-vis button {
-    padding: 8px 12px;
+    padding: 7px 10px;
     border: 1px solid #bcbcc5;
     border-radius: 4px;
     background: transparent;
-    color: var(--cv-ink);
-    font: 14px/1.4 var(--font-heading);
+    color: inherit;
+    font: 14px/1.4 var(--font-body);
     cursor: pointer;
   }
   .choice-vis button[aria-pressed='true'] {
@@ -43,28 +35,35 @@
     outline: 2px solid #2c5fd1;
     outline-offset: 3px;
   }
+  .choice-vis input[type='range'] {
+    width: 100%;
+    accent-color: #2c5fd1;
+    cursor: pointer;
+  }
+  .choice-vis .cv-intro {
+    margin: 0 0 18px;
+  }
   .choice-vis .cv-note {
-    flex: 1 1 350px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--cv-muted);
   }
   .choice-vis .cv-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 28px;
     border-top: 1px solid var(--cv-line);
     border-bottom: 1px solid var(--cv-line);
-    padding: 18px 0;
+    padding: 20px 0;
   }
   .choice-vis .cv-panel {
     min-width: 0;
-    padding: 0 12px;
   }
   .choice-vis .cv-panel + .cv-panel {
     border-left: 1px solid var(--cv-line);
+    padding-left: 28px;
   }
   .post__content .choice-vis h4 {
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     padding: 0;
     border: 0;
     font-size: 19px;
@@ -74,32 +73,38 @@
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
   .choice-vis svg text {
-    font: 13px var(--font-body);
+    font: 14px var(--font-body);
     fill: var(--cv-muted);
-    pointer-events: none;
   }
-  .choice-vis .cv-math {
-    display: flex;
+  .choice-vis .cv-shape {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .choice-vis .cv-bar {
+    height: 7px;
+    background: #eaeaec;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .choice-vis .cv-bar > span {
+    display: block;
     height: 100%;
-    align-items: center;
-    justify-content: center;
-    color: var(--item-color, var(--cv-ink));
-    white-space: nowrap;
-    pointer-events: none;
+    background: var(--item-color, #2c5fd1);
+    transition: width 180ms;
   }
-  .choice-vis .cv-math .katex {
-    font-size: 1em;
-  }
-  .choice-vis .cv-summary {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 14px;
+  .choice-vis .cv-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: var(--item-color);
+    border-radius: 3px;
+    vertical-align: middle;
   }
   .post__content .choice-vis figcaption {
-    margin-top: 14px;
+    margin-top: 16px;
     text-align: center;
     font-size: 14px;
     font-style: italic;
@@ -107,28 +112,26 @@
   }
   #associative-memory .am-layout {
     display: grid;
-    grid-template-columns: minmax(160px, 1fr) minmax(320px, 2fr) minmax(160px, 1fr);
+    grid-template-columns: 1fr 1.65fr 1fr;
     gap: 28px;
-    align-items: start;
     padding: 20px 0;
     border-top: 1px solid var(--cv-line);
     border-bottom: 1px solid var(--cv-line);
   }
-  #associative-memory input {
-    font: 16px var(--font-body);
-    padding: 8px;
-    border: 1px solid #bcbcc5;
-    border-radius: 3px;
-    background: white;
-    color: var(--cv-ink);
+  #associative-memory .am-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   #associative-memory .am-query {
-    width: 100%;
+    width: 112px;
+    height: 112px;
+    margin: 18px auto;
   }
-  #associative-memory .am-hint {
-    margin-top: 10px;
-    font-size: 13px;
-    color: var(--cv-muted);
+  #associative-memory .am-blur-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
   }
   #associative-memory table {
     width: 100%;
@@ -138,9 +141,9 @@
   }
   #associative-memory th,
   #associative-memory td {
-    padding: 8px;
-    text-align: left;
     border: 0;
+    padding: 9px 5px;
+    text-align: left;
   }
   #associative-memory th {
     font-weight: 500;
@@ -150,35 +153,35 @@
     background: transparent;
   }
   #associative-memory .am-key {
-    border: 0;
-    padding: 0;
-    color: var(--item-color);
-    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
-  #associative-memory .am-price {
-    width: 68px;
+  #associative-memory .am-value {
+    white-space: nowrap;
+  }
+  #associative-memory .am-value .cv-swatch {
+    width: 24px;
+    height: 24px;
+    margin-right: 5px;
   }
   #associative-memory .am-weight {
-    min-width: 85px;
-    color: var(--item-color);
+    min-width: 90px;
   }
-  #associative-memory .am-rail {
-    height: 5px;
-    background: #eaeaec;
-    margin-top: 5px;
-  }
-  #associative-memory .am-fill {
-    height: 100%;
-    background: var(--item-color);
-    transition: width 180ms;
+  #associative-memory .am-percent {
+    display: block;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
   }
   #associative-memory .am-output {
-    font: 32px var(--font-heading);
+    width: 112px;
+    height: 112px;
+    margin: 20px 0 14px;
+    border-radius: 6px;
+    transition: background-color 180ms;
   }
-  #associative-memory .am-exact {
-    margin-top: 16px;
-    font-size: 13px;
-    color: var(--cv-muted);
+  #associative-memory .am-result-note {
+    margin-bottom: 18px;
   }
   @media (max-width: 760px) {
     .choice-vis {
@@ -187,77 +190,80 @@
       transform: none;
       padding: 16px 0;
     }
-    .choice-vis .cv-pair {
+    .choice-vis .cv-pair,
+    #associative-memory .am-layout {
       grid-template-columns: 1fr;
-    }
-    .choice-vis .cv-panel {
-      padding: 0;
+      gap: 24px;
     }
     .choice-vis .cv-panel + .cv-panel {
       border-left: 0;
       border-top: 1px solid var(--cv-line);
-      padding-top: 20px;
+      padding: 20px 0 0;
     }
-    #associative-memory .am-layout {
-      grid-template-columns: 1fr;
-      gap: 24px;
+    #associative-memory .am-output {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #associative-memory .am-result {
+      text-align: center;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .choice-vis * {
       transition: none !important;
-      animation: none !important;
     }
   }
 </style>
 <figure
   class="choice-vis"
   id="associative-memory"
-  aria-label="Look up a price by matching an item name"
+  aria-label="Retrieve a stored color by matching a shape"
 >
+  <p class="cv-intro">
+    Each shape has a color stored beside it. Look up a shape to retrieve its color.
+  </p>
   <div class="am-layout">
     <section>
-      <h4><label for="memory-query">Query</label></h4>
-      <input
-        id="memory-query"
-        class="am-query"
-        type="text"
-        value="cofee"
-        maxlength="32"
-        spellcheck="false"
-        autocomplete="off"
-        aria-describedby="memory-hint"
-      />
-      <div class="am-hint" id="memory-hint">
-        Try “coffee”, “cofee” or “tea”. Here, names are matched by shared letters.
+      <h4>Query: shape to look for</h4>
+      <div class="am-choices" role="group" aria-label="Query shape">
+        <button type="button" data-query="0" aria-pressed="true">Triangle</button>
+        <button type="button" data-query="1" aria-pressed="false">Circle</button>
+        <button type="button" data-query="2" aria-pressed="false">Square</button>
       </div>
+      <div class="am-query"></div>
+      <label class="am-blur-label" for="memory-blur"
+        >Blur query <output id="memory-blur-value">Clear</output></label
+      >
+      <input id="memory-blur" type="range" min="0" max="8" step="0.2" value="0" />
     </section>
     <section>
-      <h4>Stored prices</h4>
+      <h4>Stored keys and values</h4>
       <table>
         <thead>
           <tr>
-            <th scope="col">Name (key)</th>
-            <th scope="col">Price (value)</th>
-            <th scope="col">Weight</th>
+            <th scope="col">Key: shape</th>
+            <th scope="col">Value: color</th>
+            <th scope="col">Attention weight</th>
           </tr>
         </thead>
         <tbody class="am-memory"></tbody>
       </table>
+      <div class="cv-note">A closer shape match gets more weight.</div>
     </section>
-    <section>
-      <h4>Weighted price</h4>
-      <output class="am-output" aria-live="polite"></output>
-      <div class="am-exact"></div>
+    <section class="am-result">
+      <h4>Retrieved color</h4>
+      <div class="am-output" role="img"></div>
+      <div class="am-result-note cv-note" aria-live="polite"></div>
+      <button type="button" class="am-swap">Swap stored colors</button>
     </section>
   </div>
   <figcaption>
-    Match the names, then average the prices. Change a price: the answer changes, but the matching
-    weights stay the same.
+    Match the shapes; mix the colors using those weights. Swap the colors: the result changes, but
+    the matches stay the same.
   </figcaption>
   <noscript
-    >Tea costs $2, coffee $5 and juice $8. A close match to “coffee” puts most of the weight on
-    $5.</noscript
+    >A triangle key stores blue, a circle key stores orange, and a square key stores green. Matching
+    the triangle retrieves mostly blue.</noscript
   >
 </figure>
 <script

@@ -1,98 +1,127 @@
 <style>
-  #attention-normalization .an-scores {
+  #attention-normalization .an-weights {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin-bottom: 18px;
+    gap: 28px;
   }
-  #attention-normalization label {
-    color: var(--item-color);
+  #attention-normalization .an-weights label {
     font-size: 14px;
   }
-  #attention-normalization label span {
+  #attention-normalization .an-weights label > span {
     display: flex;
     justify-content: space-between;
     gap: 8px;
   }
-  #attention-normalization input {
-    width: 100%;
-    accent-color: var(--item-color);
-    margin-top: 8px;
+  #attention-normalization .an-weights strong {
+    font-size: 16px;
+    font-weight: 500;
   }
-  #attention-normalization .an-note {
-    margin-bottom: 16px;
-    font-size: 13px;
+  #attention-normalization input {
+    accent-color: var(--item-color);
+    margin: 10px 0 16px;
+  }
+  #attention-normalization .an-arithmetic {
+    margin: 8px 0 22px;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  #attention-normalization .an-term {
+    color: var(--item-color);
+    white-space: nowrap;
+  }
+  #attention-normalization .an-calculation {
+    font: 25px/1.5 var(--font-heading);
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  #attention-normalization .an-range-note {
+    margin: 8px 0;
+    font-size: 14px;
+    text-align: center;
     color: var(--cv-muted);
   }
   @media (max-width: 760px) {
-    #attention-normalization .an-scores {
+    #attention-normalization .cv-drawing svg text {
+      font-size: 19px;
+    }
+    #attention-normalization .an-weights {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 4px;
     }
   }
 </style>
 <figure
   class="choice-vis"
   id="attention-normalization"
-  aria-label="Compare normalized and unnormalized mixtures of the same three values"
+  aria-label="See why dividing by the total weight makes an average"
 >
-  <div class="an-note">
-    The stored values are 20, 40 and 60. Move the scores and compare the two results.
-  </div>
-  <div class="an-scores">
+  <p class="cv-intro">
+    Use numbers as the stored values here: 20, 40 and 60. The sliders set their positive weights
+    after exponentiation. Softmax then divides by the total weight.
+  </p>
+  <div class="an-weights">
     <label style="--item-color: #2c5fd1"
-      ><span>Score for A <output data-score-value="0">0.00</output></span
+      ><span
+        ><strong><i class="cv-swatch"></i> Value 20</strong
+        ><span>Weight <output data-weight-value="0">1</output></span></span
       ><input
         type="range"
-        min="-2"
-        max="0"
-        step="0.05"
-        value="0"
-        data-score="0"
-        aria-label="Score for value A"
+        min="0.1"
+        max="1"
+        step="0.1"
+        value="1"
+        data-weight="0"
+        aria-label="Weight for value 20"
     /></label>
     <label style="--item-color: #b25a16"
-      ><span>Score for B <output data-score-value="1">0.00</output></span
+      ><span
+        ><strong><i class="cv-swatch"></i> Value 40</strong
+        ><span>Weight <output data-weight-value="1">1</output></span></span
       ><input
         type="range"
-        min="-2"
-        max="0"
-        step="0.05"
-        value="0"
-        data-score="1"
-        aria-label="Score for value B"
+        min="0.1"
+        max="1"
+        step="0.1"
+        value="1"
+        data-weight="1"
+        aria-label="Weight for value 40"
     /></label>
     <label style="--item-color: #238164"
-      ><span>Score for C <output data-score-value="2">0.00</output></span
+      ><span
+        ><strong><i class="cv-swatch"></i> Value 60</strong
+        ><span>Weight <output data-weight-value="2">1</output></span></span
       ><input
         type="range"
-        min="-2"
-        max="0"
-        step="0.05"
-        value="0"
-        data-score="2"
-        aria-label="Score for value C"
+        min="0.1"
+        max="1"
+        step="0.1"
+        value="1"
+        data-weight="2"
+        aria-label="Weight for value 60"
     /></label>
   </div>
+  <div class="an-arithmetic" aria-live="polite"></div>
   <div class="cv-pair">
     <section class="cv-panel" data-kind="softmax">
-      <h4>Softmax</h4>
+      <h4>Divide by total weight</h4>
+      <div class="an-calculation"></div>
       <div class="cv-drawing"></div>
-      <div class="cv-summary" aria-live="polite"></div>
+      <div class="an-range-note">An average stays between 20 and 60.</div>
     </section>
     <section class="cv-panel" data-kind="exp">
-      <h4>Without normalization</h4>
+      <h4>Skip the division</h4>
+      <div class="an-calculation"></div>
       <div class="cv-drawing"></div>
-      <div class="cv-summary" aria-live="polite"></div>
+      <div class="an-range-note">The weighted sum can fall outside that interval.</div>
     </section>
   </div>
   <figcaption>
-    A weighted average stays between 20 and 60. Without normalization, the result can go outside
-    that range.
+    The shaded interval runs from the smallest stored value to the largest. Dividing by the total
+    weight keeps the result inside it.
   </figcaption>
   <noscript
-    >With all scores zero, softmax averages the values to 40. Exponentiation alone gives each value
-    weight 1 and sums them to 120.</noscript
+    >With weights of 1 each, the weighted sum is 20 + 40 + 60 = 120. Dividing by the total weight,
+    3, gives an average of 40.</noscript
   >
 </figure>
 <script

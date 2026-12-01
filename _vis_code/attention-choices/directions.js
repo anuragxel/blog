@@ -1,71 +1,43 @@
-/* Requested off-diagonal scores are 1, others 0. Fixing self-scores to 3 makes
- * every mirrored matrix positive definite, hence realizable as X W W^T X^T.
- * Separate projections can realize the directed matrix (take X=I, W_K=I).
- * Graphs show raw scores only; row-normalized attention need not be symmetric.
+/* A two-token score example. Self-scores can be fixed to 3: the shared matrix
+ * [[3,s],[s,3]] is positive definite for every slider setting, hence a Gram
+ * matrix of shared Q/K vectors. Separate projections can realize [[3,s],[.2,3]].
+ * Only off-diagonal, pre-softmax scores are shown.
  */
 (() => {
   'use strict';
   const root = document.getElementById('attention-directions');
   if (!root) return;
-  const positions = [
-      [210, 45],
-      [80, 205],
-      [340, 205],
-    ],
-    colors = ['#2c5fd1', '#b25a16', '#238164'];
-  const requests = [
-      [0, 1],
-      [1, 2],
-      [2, 0],
-    ],
-    enabled = [true, false, false];
-  const math = (x, y, tex) =>
-    `<foreignObject x="${x - 24}" y="${y - 15}" width="48" height="30"><div xmlns="http://www.w3.org/1999/xhtml" class="cv-math" style="font-size:16px">${window.katex ? window.katex.renderToString(tex, { throwOnError: false }) : tex}</div></foreignObject>`;
-  function connection(from, to, forced, id) {
-    const a = positions[from],
-      b = positions[to],
-      dx = b[0] - a[0],
-      dy = b[1] - a[1],
-      length = Math.hypot(dx, dy),
-      ux = dx / length,
-      uy = dy / length;
-    const color = forced ? '#71717a' : colors[from];
-    const start = [a[0] + 25 * ux, a[1] + 25 * uy],
-      end = [b[0] - 25 * ux, b[1] - 25 * uy],
-      control = [(a[0] + b[0]) / 2 - uy * 30, (a[1] + b[1]) / 2 + ux * 30];
-    const marker = `${id}-${from}-${to}`;
-    return `<defs><marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="${color}"/></marker></defs><path data-edge="${from}-${to}" data-forced="${forced}" d="M ${start.join(' ')} Q ${control.join(' ')} ${end.join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" ${forced ? 'stroke-dasharray="5 5"' : ''} marker-end="url(#${marker})"/>`;
-  }
-  function render() {
-    root.querySelectorAll('[data-kind]').forEach((panel) => {
-      const shared = panel.dataset.kind === 'shared',
-        id = `directions-${panel.dataset.kind}`;
-      let drawing = '';
-      requests.forEach(([from, to], i) => {
-        if (enabled[i]) {
-          drawing += connection(from, to, false, id);
-          if (shared) drawing += connection(to, from, true, id);
-        }
-      });
-      positions.forEach(([x, y], i) => {
-        drawing += `<g style="--item-color:${colors[i]}"><circle cx="${x}" cy="${y}" r="23" fill="#fafaf9" stroke="${colors[i]}" stroke-width="2"/>${math(x, y, `x_${'ABC'[i]}`)}</g>`;
-      });
-      panel.querySelector('.cv-drawing').innerHTML =
-        `<svg viewBox="0 0 420 255" role="img" aria-label="${shared ? 'Shared projections also force every reverse score' : 'Separate projections allow just the requested directions'}">${drawing}</svg>`;
-    });
-    root
-      .querySelectorAll('[data-link]')
-      .forEach((button) =>
-        button.setAttribute('aria-pressed', String(enabled[Number(button.dataset.link)])),
-      );
-  }
-  root.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-link]');
-    if (button) {
-      const i = Number(button.dataset.link);
-      enabled[i] = !enabled[i];
-      render();
-    }
+  const names = ['Triangle', 'Circle'];
+  const paths = ['M24 7 L6 39 L42 39 Z', 'M39 24 A15 15 0 1 1 9 24 A15 15 0 1 1 39 24'];
+  const token = (i) =>
+    `<span class="ad-token"><svg class="cv-shape" viewBox="0 0 48 48" aria-hidden="true"><path d="${paths[i]}" fill="none" stroke="#34343c" stroke-width="3" stroke-linejoin="round"/></svg>${names[i]}</span>`;
+  const formula = (tex) =>
+    window.katex ? window.katex.renderToString(tex, { throwOnError: false }) : tex;
+  root.querySelectorAll('[data-kind]').forEach((panel) => {
+    panel.querySelector('.ad-matches').innerHTML = [0, 1]
+      .map(
+        (i) =>
+          `<div class="ad-match" data-direction="${i}" style="--item-color:${i ? '#b25a16' : '#2c5fd1'}">${token(i)}${token(1 - i)}<div class="ad-score"><output></output><div class="cv-bar"><span></span></div></div></div>`,
+      )
+      .join('');
+    panel.querySelector('.ad-equation').innerHTML = formula(
+      panel.dataset.kind === 'shared'
+        ? 'k_{\\triangle}^{T}k_{\\circ} = k_{\\circ}^{T}k_{\\triangle}'
+        : 'q_{\\triangle}^{T}k_{\\circ} \\;\\text{vs.}\\; q_{\\circ}^{T}k_{\\triangle}',
+    );
   });
+  function render() {
+    const forward = Number(root.querySelector('#direction-score').value);
+    root.querySelector('[data-forward-score]').textContent = forward.toFixed(1);
+    root.querySelectorAll('[data-kind]').forEach((panel) => {
+      const scores = [forward, panel.dataset.kind === 'shared' ? forward : 0.2];
+      panel.querySelectorAll('[data-direction]').forEach((row, i) => {
+        row.dataset.score = String(scores[i]);
+        row.querySelector('output').textContent = scores[i].toFixed(1);
+        row.querySelector('.cv-bar span').style.width = `${50 * scores[i]}%`;
+      });
+    });
+  }
+  root.querySelector('#direction-score').addEventListener('input', render);
   render();
 })();
