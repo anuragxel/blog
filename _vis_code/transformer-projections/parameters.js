@@ -1,41 +1,48 @@
-/* Full multi-head attention with h*d_k=d, two-layer 4d MLPs and untied embeddings.
- * No bias or normalization parameters. Head count is fixed at eight.
- */
+/* Standard multi-head attention (h*d_k=d), a two-matrix 4d MLP, and untied
+ * embeddings. Bias/norm parameters and residual paths are omitted. */
 (() => {
   'use strict';
   const root = document.getElementById('projection-parameters');
   if (!root) return;
-  const groups = [
-    ['Q / K / V weights', '#2c5fd1'],
-    ['Output projections', '#8455b0'],
-    ['MLP weights', '#b25a16'],
-    ['Input / output embeddings', '#238164'],
-  ];
-  const format = (n) => `${(n / 1e6).toFixed(1)}M`;
-  root.querySelector('.pp-bar').innerHTML = groups
-    .map((g, i) => `<span data-part="${i}" style="--item-color:${g[1]}"></span>`)
-    .join('');
-  root.querySelector('.pp-breakdown').innerHTML = groups
-    .map(
-      (g, i) =>
-        `<div class="pp-item" data-group="${i}" style="--item-color:${g[1]}"><span class="pp-color"></span><span>${g[0]}</span><output></output></div>`,
-    )
-    .join('');
+  const { math } = window.ProjectionFigures;
+  const number = (n) => n.toLocaleString('en-US');
+  root.querySelectorAll('[data-symbol]').forEach((el) => (el.innerHTML = math(el.dataset.symbol)));
   function render() {
     const layers = Number(root.querySelector('input').value),
-      d = Number(root.querySelector('select').value);
-    const counts = [3 * layers * d * d, layers * d * d, 8 * layers * d * d, 2 * 32000 * d],
-      total = counts.reduce((a, b) => a + b, 0);
-    root.dataset.total = String(total);
-    root.dataset.counts = JSON.stringify(counts);
-    root.querySelector('.pp-total').textContent = `${format(total)} parameters`;
-    root.querySelector('[data-layers]').textContent = layers;
-    counts.forEach((count, i) => {
-      root.querySelector(`[data-part="${i}"]`).style.width = `${(100 * count) / total}%`;
-      const output = root.querySelector(`[data-group="${i}"] output`);
-      output.textContent = format(count);
-      output.title = count.toLocaleString('en-US');
+      d = Number(root.querySelector('select').value),
+      dk = d / 8;
+    const shapes = {
+      embedding: [32000, d],
+      unembedding: [d, 32000],
+      q: [d, dk],
+      k: [d, dk],
+      v: [d, dk],
+      o: [d, d],
+      mlp1: [d, 4 * d],
+      mlp2: [4 * d, d],
+    };
+    root.querySelectorAll('[data-matrix]').forEach((node) => {
+      const [rows, cols] = shapes[node.dataset.matrix],
+        count = rows * cols;
+      node.dataset.count = String(count);
+      node.dataset.shape = JSON.stringify([rows, cols]);
+      node.querySelector('.pp-shape').textContent = `${number(rows)} × ${number(cols)}`;
+      node.querySelector('.pp-count').textContent = number(count);
     });
+    const layerTotal = 12 * d * d,
+      counts = [3 * layers * d * d, layers * d * d, 8 * layers * d * d, 64000 * d];
+    const total = counts.reduce((a, b) => a + b, 0);
+    root.dataset.counts = JSON.stringify(counts);
+    root.dataset.total = String(total);
+    root.dataset.layerTotal = String(layerTotal);
+    root.querySelector('[data-layer-count]').textContent = layers;
+    root.querySelector('[data-layers]').textContent = layers;
+    root.querySelector('[data-stack] .pp-count').textContent = number(layers * layerTotal);
+    root.querySelector('[data-layer-total]').textContent =
+      `${number(layerTotal)} parameters per layer`;
+    root.querySelector('.pp-head-total').textContent = `${number(3 * d * dk)} parameters per head`;
+    root.querySelector('.pp-mlp-total').textContent = `${number(8 * d * d)} parameters in the MLP`;
+    root.querySelector('.pp-total').textContent = `Total: ${number(total)} parameters`;
   }
   root.addEventListener('input', render);
   root.addEventListener('change', render);

@@ -1,41 +1,148 @@
 <style>
-  #projection-parameters .pp-total {
-    font: 30px var(--font-heading);
-    margin-bottom: 20px;
-  }
-  #projection-parameters .pp-bar {
-    display: flex;
-    height: 38px;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  #projection-parameters .pp-bar span {
-    background: var(--item-color);
-    transition: width 180ms;
-  }
-  #projection-parameters .pp-breakdown {
+  #projection-parameters .pp-model {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 40px;
-    margin-top: 22px;
-  }
-  #projection-parameters .pp-item {
-    display: flex;
+    grid-template-columns: 1fr 24px 1fr 24px 1fr;
+    gap: 16px;
     align-items: center;
-    gap: 10px;
+  }
+  #projection-parameters .pp-node {
+    padding: 12px;
+    border: 1px solid #bcbcc5;
+    border-radius: 4px;
+    text-align: center;
+    background: #f4f4f5;
+    min-width: 0;
+  }
+  #projection-parameters .pp-node h4 {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  #projection-parameters .pp-node .pp-symbol {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  #projection-parameters .pp-shape {
+    font-size: 13px;
+    color: var(--pv-muted);
+    margin-bottom: 5px;
+  }
+  #projection-parameters .pp-count {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  #projection-parameters .pp-unit {
+    font-size: 12px;
+    color: var(--pv-muted);
+  }
+  #projection-parameters .pp-arrow {
+    font-size: 24px;
+    text-align: center;
+    color: #71717a;
+  }
+  #projection-parameters .pp-expand {
+    text-align: center;
+    font-size: 24px;
+    line-height: 1.3;
+    margin: 8px 0;
+    color: #71717a;
+  }
+  #projection-parameters .pp-layer {
+    border: 1px solid var(--pv-line);
+    padding: 18px 14px;
+    border-radius: 4px;
+  }
+  #projection-parameters .pp-layer-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
     font-size: 15px;
   }
-  #projection-parameters .pp-color {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    border-radius: 2px;
-    background: var(--item-color);
+  #projection-parameters .pp-layer-title > span {
+    color: var(--pv-muted);
+    font-size: 14px;
   }
-  #projection-parameters .pp-item output {
-    margin-left: auto;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+  #projection-parameters .pp-layer-flow {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.8fr) 18px minmax(80px, 0.55fr) 18px minmax(
+        115px,
+        0.8fr
+      ) 18px minmax(180px, 1.2fr);
+    gap: 8px;
+    align-items: center;
+  }
+  #projection-parameters .pp-head {
+    border: 1px dashed #a1a1aa;
+    padding: 12px;
+    border-radius: 4px;
+  }
+  #projection-parameters .pp-head h4 {
+    text-align: center;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  #projection-parameters .pp-head-flow {
+    display: grid;
+    grid-template-columns: minmax(115px, 1.25fr) 18px minmax(85px, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  #projection-parameters .pp-projections {
+    display: grid;
+    gap: 8px;
+  }
+  #projection-parameters .pp-projections .pp-node {
+    padding: 8px 4px;
+    background: transparent;
+  }
+  #projection-parameters .pp-projections .pp-symbol {
+    color: var(--item-color);
+  }
+  #projection-parameters .pp-head-total {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--pv-muted);
+  }
+  #projection-parameters .pp-op {
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 15px;
+  }
+  #projection-parameters .pp-op .pp-unit {
+    margin-top: 8px;
+  }
+  #projection-parameters .pp-op .pp-formula {
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  #projection-parameters .pp-mlp {
+    border: 1px solid #bcbcc5;
+    border-radius: 4px;
+    padding: 12px;
+    text-align: center;
+  }
+  #projection-parameters .pp-mlp h4 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  #projection-parameters .pp-mlp-weights {
+    display: grid;
+    gap: 10px;
+  }
+  #projection-parameters .pp-mlp .pp-node {
+    padding: 8px 4px;
+  }
+  #projection-parameters .pp-mlp-total {
+    font-size: 13px;
+    margin-top: 10px;
+    color: var(--pv-muted);
+  }
+  #projection-parameters .pp-total {
+    font: 22px var(--font-heading);
+    text-align: center;
+    margin-top: 20px;
   }
   #projection-parameters .pp-width {
     font-size: 14px;
@@ -43,21 +150,171 @@
     gap: 10px;
     align-items: center;
   }
-  @media (max-width: 760px) {
-    #projection-parameters .pp-breakdown {
+  @media (max-width: 1000px) {
+    #projection-parameters .pp-layer-flow {
       grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    #projection-parameters .pp-layer-flow > .pp-arrow {
+      transform: rotate(90deg);
+      line-height: 1;
+    }
+    #projection-parameters .pp-layer-flow > .pp-head {
+      width: 100%;
+      max-width: 360px;
+      justify-self: center;
+    }
+    #projection-parameters .pp-layer-flow > .pp-node {
+      width: 100%;
+      max-width: 240px;
+      justify-self: center;
+    }
+    #projection-parameters .pp-mlp {
+      width: 100%;
+      max-width: 360px;
+      justify-self: center;
+    }
+    #projection-parameters .pp-mlp-weights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    #projection-parameters .pp-model {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    #projection-parameters .pp-model > .pp-arrow {
+      display: none;
+    }
+    #projection-parameters .pp-model .pp-node {
+      padding: 10px 3px;
+    }
+    #projection-parameters .pp-model .pp-node h4 {
+      font-size: 13px;
+    }
+    #projection-parameters .pp-model .pp-count {
+      font-size: 13px;
+    }
+    #projection-parameters .pp-model .pp-shape {
+      font-size: 11px;
+    }
+    #projection-parameters .pp-model .pp-symbol {
+      font-size: 15px;
+    }
+    #projection-parameters .pp-layer {
+      padding: 14px 8px;
+    }
+    #projection-parameters .pp-head {
+      padding: 10px 6px;
+    }
+    #projection-parameters .pp-head-flow {
+      grid-template-columns: minmax(115px, 1.25fr) 14px minmax(80px, 1fr);
+      gap: 5px;
     }
   }
 </style>
 <figure
   class="projection-vis"
   id="projection-parameters"
-  aria-label="Count the learned parameters as model depth and width change"
+  aria-label="Locate and count the learned weight matrices inside a transformer"
 >
   <div class="pv-stage">
+    <div class="pp-model">
+      <section class="pp-node" data-matrix="embedding">
+        <h4>Embedding</h4>
+        <div class="pp-symbol" data-symbol="W_E"></div>
+        <div class="pp-shape"></div>
+        <div class="pp-count"></div>
+        <div class="pp-unit">parameters</div>
+      </section>
+      <span class="pp-arrow" aria-hidden="true">→</span>
+      <section class="pp-node" data-stack>
+        <h4><span data-layer-count>24</span> layers</h4>
+        <div class="pp-count"></div>
+        <div class="pp-unit">parameters</div>
+      </section>
+      <span class="pp-arrow" aria-hidden="true">→</span>
+      <section class="pp-node" data-matrix="unembedding">
+        <h4>Unembedding</h4>
+        <div class="pp-symbol" data-symbol="W_U"></div>
+        <div class="pp-shape"></div>
+        <div class="pp-count"></div>
+        <div class="pp-unit">parameters</div>
+      </section>
+    </div>
+    <div class="pp-expand" aria-hidden="true">↓</div>
+    <div class="pp-layer">
+      <div class="pp-layer-title">
+        <strong>Inside one layer</strong><span data-layer-total></span>
+      </div>
+      <div class="pp-layer-flow">
+        <section class="pp-head">
+          <h4>Each of 8 parallel heads</h4>
+          <div class="pp-head-flow">
+            <div class="pp-projections">
+              <div class="pp-node" data-matrix="q" style="--item-color: #2c5fd1">
+                <div class="pp-symbol" data-symbol="W_Q"></div>
+                <div class="pp-shape"></div>
+                <div class="pp-count"></div>
+                <div class="pp-unit">parameters</div>
+              </div>
+              <div class="pp-node" data-matrix="k" style="--item-color: #b25a16">
+                <div class="pp-symbol" data-symbol="W_K"></div>
+                <div class="pp-shape"></div>
+                <div class="pp-count"></div>
+                <div class="pp-unit">parameters</div>
+              </div>
+              <div class="pp-node" data-matrix="v" style="--item-color: #238164">
+                <div class="pp-symbol" data-symbol="W_V"></div>
+                <div class="pp-shape"></div>
+                <div class="pp-count"></div>
+                <div class="pp-unit">parameters</div>
+              </div>
+            </div>
+            <span class="pp-arrow" aria-hidden="true">→</span>
+            <div class="pp-op">
+              <strong>Attention</strong>
+              <div class="pp-formula" data-symbol="Q,K,V"></div>
+              <div class="pp-unit">0 parameters</div>
+            </div>
+          </div>
+          <div class="pp-head-total"></div>
+        </section>
+        <span class="pp-arrow" aria-hidden="true">→</span>
+        <div class="pp-op">
+          <strong>Concat heads</strong>
+          <div class="pp-unit">0 parameters</div>
+        </div>
+        <span class="pp-arrow" aria-hidden="true">→</span>
+        <section class="pp-node" data-matrix="o">
+          <h4>Output projection</h4>
+          <div class="pp-symbol" data-symbol="W_O"></div>
+          <div class="pp-shape"></div>
+          <div class="pp-count"></div>
+          <div class="pp-unit">parameters</div>
+        </section>
+        <span class="pp-arrow" aria-hidden="true">→</span>
+        <section class="pp-mlp">
+          <h4>MLP</h4>
+          <div class="pp-mlp-weights">
+            <div class="pp-node" data-matrix="mlp1">
+              <div class="pp-symbol" data-symbol="W_1"></div>
+              <div class="pp-shape"></div>
+              <div class="pp-count"></div>
+              <div class="pp-unit">parameters</div>
+            </div>
+            <div class="pp-node" data-matrix="mlp2">
+              <div class="pp-symbol" data-symbol="W_2"></div>
+              <div class="pp-shape"></div>
+              <div class="pp-count"></div>
+              <div class="pp-unit">parameters</div>
+            </div>
+          </div>
+          <div class="pp-mlp-total"></div>
+        </section>
+      </div>
+    </div>
     <div class="pp-total" aria-live="polite"></div>
-    <div class="pp-bar" aria-hidden="true"></div>
-    <div class="pp-breakdown"></div>
   </div>
   <div class="pv-controls">
     <label class="pv-slider"
@@ -81,15 +338,16 @@
     >
   </div>
   <figcaption>
-    Adding layers means storing more sets of weights. Making the layers wider means larger weight
-    matrices. These counts use an MLP four times the token width, eight attention heads, and
-    separate input and output embeddings for 32,000 vocabulary entries. Small bias and normalization
-    terms are left out. A longer input would use more activations, but wouldn't add any of these
-    parameters.
+    Each head has its own query, key and value weights. The head outputs are joined, mixed by the
+    output projection, and passed through the MLP. Every layer has its own copy of these weight
+    matrices. The numbers inside each block count its learned entries. This example uses 8 heads, an
+    MLP four times the token width, and separate embedding matrices for 32,000 vocabulary entries.
+    Biases, normalization weights and residual paths are omitted.
   </figcaption>
   <noscript
-    >At width 1024 and 24 layers, Q/K/V weights use 75,497,472 parameters, output projections
-    25,165,824, MLPs 201,326,592, and embeddings 65,536,000.</noscript
+    >Embeddings surround the transformer layers. Within each layer, every head has Q/K/V weight
+    matrices. Head outputs are concatenated, passed through W_O, then through the MLP matrices W_1
+    and W_2.</noscript
   >
 </figure>
 <script

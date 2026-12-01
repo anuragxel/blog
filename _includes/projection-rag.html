@@ -1,140 +1,174 @@
 <style>
   #projection-rag .pr-question {
+    margin-bottom: 22px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 16px;
     align-items: baseline;
-    margin-bottom: 22px;
   }
   #projection-rag .pr-question .pv-label {
     margin: 0;
   }
-  #projection-rag .pr-comparison {
+  #projection-rag .pr-flow {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) minmax(0, 1fr);
+    gap: 60px;
+    align-items: center;
   }
-  #projection-rag .pr-panel {
+  #projection-rag .pr-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  #projection-rag .pr-column {
+    position: relative;
     min-width: 0;
+    text-align: center;
   }
-  #projection-rag .pr-panel + .pr-panel {
-    border-left: 1px solid var(--pv-line);
-    padding-left: 32px;
+  #projection-rag .pr-column h4 {
+    font-size: 16px;
+    margin-bottom: 14px;
   }
-  #projection-rag .pr-reference {
-    min-height: 136px;
-    padding: 16px;
-    border: 1px solid var(--pv-line);
+  #projection-rag .pr-node {
+    position: relative;
+    padding: 12px 8px;
+    background: #fafaf9;
+    border: 1px solid #a1a1aa;
     border-radius: 4px;
+    font-size: 17px;
+  }
+  #projection-rag .pr-query {
+    border-color: #2c5fd1;
+    color: #2c5fd1;
+  }
+  #projection-rag .pr-tokens {
+    display: grid;
+    gap: 10px;
+    min-height: 280px;
+    align-content: center;
+  }
+  #projection-rag .pr-token {
+    padding: 10px 6px;
+    font-size: 16px;
+  }
+  #projection-rag .pr-token[data-selected='true'],
+  #projection-rag .pr-answer {
+    color: #18674d;
+    background: #e2f0e9;
+    border-color: #238164;
   }
   #projection-rag .pr-empty {
-    border-style: dashed;
-    color: var(--pv-muted);
-  }
-  #projection-rag .pr-reference .pv-label {
-    margin-bottom: 10px;
-  }
-  #projection-rag .pr-arrow {
-    text-align: center;
-    color: var(--pv-muted);
-    font-size: 24px;
-    margin: 10px 0;
-  }
-  #projection-rag .pr-answer {
-    padding: 16px;
-    border: 1px solid var(--pv-line);
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--pv-line);
     border-radius: 4px;
-    min-height: 92px;
-  }
-  #projection-rag .pr-location {
-    padding: 1px 4px;
-    background: #e2f0e9;
-    color: #18674d;
-    border-bottom: 2px solid #238164;
-    border-radius: 2px;
-  }
-  #projection-rag .pr-guess {
-    color: #a33f43;
-    border-bottom: 2px dashed #b75a5e;
-    padding: 1px 4px;
-  }
-  #projection-rag .pr-evidence {
+    padding: 12px;
+    color: var(--pv-muted);
     font-size: 14px;
-    margin-top: 10px;
-    color: #18674d;
+    background: #fafaf9;
   }
-  #projection-rag .pr-unsupported {
+  #projection-rag .pr-empty[hidden],
+  #projection-rag .pr-tokens[hidden] {
+    display: none;
+  }
+  #projection-rag .pr-answer-note {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--pv-muted);
+  }
+  #projection-rag[data-retrieved='false'] .pr-answer {
+    background: #faf0f0;
+    border-color: #b75a5e;
     color: #a33f43;
+  }
+  #projection-rag .pr-stage {
+    padding-bottom: 46px;
   }
   #projection-rag .pr-fixed {
     font-size: 14px;
     color: var(--pv-muted);
   }
+  #projection-rag .pr-queries {
+    display: flex;
+    gap: 6px;
+  }
   @media (max-width: 760px) {
-    #projection-rag .pr-comparison {
-      grid-template-columns: 1fr;
-      gap: 24px;
+    #projection-rag .pr-flow {
+      gap: 16px;
+      grid-template-columns: minmax(0, 1fr) minmax(88px, 1fr) minmax(0, 1fr);
     }
-    #projection-rag .pr-panel + .pr-panel {
-      border-left: 0;
-      border-top: 1px solid var(--pv-line);
-      padding: 24px 0 0;
+    #projection-rag .pr-column h4 {
+      font-size: 14px;
     }
-    #projection-rag .pr-reference {
-      min-height: 0;
+    #projection-rag .pr-node {
+      padding: 10px 3px;
+      font-size: 15px;
+    }
+    #projection-rag .pr-answer-note {
+      font-size: 12px;
     }
   }
 </style>
 <figure
   class="projection-vis"
   id="projection-rag"
-  aria-label="Compare an unsupported answer with an answer drawn from retrieved reference text"
+  aria-label="Trace a query through retrieved reference tokens to the fact used in an answer"
 >
-  <div class="pv-stage">
-    <div class="pr-question">
-      <span class="pv-label">Question</span><span>Where is the Meridian launch event?</span>
-    </div>
-    <div class="pr-comparison">
-      <section class="pr-panel">
-        <h4>Without retrieval</h4>
-        <div class="pr-reference pr-empty">
-          <span class="pv-label">Reference text</span>No event brief supplied.
-        </div>
-        <div class="pr-arrow" aria-hidden="true">↓</div>
-        <div class="pr-answer">
-          <span class="pv-label">Example answer</span>The event is in
-          <span class="pr-guess">London</span>.
-        </div>
-        <div class="pr-evidence pr-unsupported">No source for this location.</div>
+  <div class="pv-stage pr-stage">
+    <div class="pr-question"><span class="pv-label">Question</span><span data-question></span></div>
+    <div class="pr-flow">
+      <svg class="pr-edges" aria-hidden="true"></svg>
+      <section class="pr-column">
+        <h4>Query</h4>
+        <div class="pr-node pr-query"></div>
       </section>
-      <section class="pr-panel">
-        <h4>With retrieval</h4>
-        <div class="pr-reference">
-          <span class="pv-label">Retrieved event brief</span>The Meridian launch event will be held
-          in <mark class="pr-location" data-reference-city>Bristol</mark>. Doors open at 18:00.
+      <section class="pr-column">
+        <h4>Retrieved tokens</h4>
+        <div class="pr-tokens">
+          <div class="pr-node pr-token" data-token="0">Launch</div>
+          <div class="pr-node pr-token" data-token="1">in</div>
+          <div class="pr-node pr-token" data-token="2">Bristol</div>
+          <div class="pr-node pr-token" data-token="3">at</div>
+          <div class="pr-node pr-token" data-token="4">18:00</div>
         </div>
-        <div class="pr-arrow" aria-hidden="true">↓</div>
-        <div class="pr-answer" aria-live="polite" aria-atomic="true">
-          <span class="pv-label">Example answer</span>The event is in
-          <mark class="pr-location" data-answer-city>Bristol</mark>.
-        </div>
-        <div class="pr-evidence">Location taken from the event brief.</div>
+        <div class="pr-empty" hidden>No reference text</div>
+      </section>
+      <section class="pr-column">
+        <h4>Answer</h4>
+        <div class="pr-node pr-answer" aria-live="polite"></div>
+        <div class="pr-answer-note"></div>
       </section>
     </div>
   </div>
   <div class="pv-controls">
-    <button type="button" data-reference>Change reference text</button
-    ><span class="pr-fixed" data-fixed>Model weights stay fixed</span>
+    <div class="pr-queries" role="group" aria-label="Question">
+      <button type="button" data-query="where" aria-pressed="true">Ask where</button
+      ><button type="button" data-query="when" aria-pressed="false">Ask when</button>
+    </div>
+    <button type="button" data-reference aria-pressed="true">Remove reference</button
+    ><span class="pr-fixed" data-fixed>Same model weights</span>
   </div>
   <figcaption>
-    This made-up example shows a possible hallucination on the left: a plausible city with no
-    evidence behind it. On the right, the answer uses the location in the retrieved brief. Change
-    the reference text and watch the answer follow it. RAG can reduce unsupported guesses by giving
-    the model evidence to use, though it still has to retrieve and use the right source.
+    The retrieved text adds keys and values that the question's query can read. Ask “where” or
+    “when” and follow the highlighted connection: the reference supplies the fact used in the
+    answer. Remove it and the illustrated answer becomes an unsupported guess. This is how RAG can
+    reduce hallucination. The lines sketch the lookup; they are not measured attention scores, and
+    retrieval does not guarantee a correct answer.
   </figcaption>
   <noscript
-    >The unsupported example answer says London. The retrieved event brief says Bristol, which
-    supports the answer on the right.</noscript
+    >The reference says “Launch in Bristol at 18:00.” A where-question can use Bristol, while a
+    when-question can use 18:00. Without that reference, these facts are not supplied in the
+    context.</noscript
   >
 </figure>
 <script
