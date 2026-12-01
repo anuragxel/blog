@@ -1,0 +1,40 @@
+<figure
+  class="choice-vis"
+  id="attention-directions"
+  aria-label="Build directed lookup requests and compare separate versus shared query and key projections"
+>
+  <div class="cv-controls" role="group" aria-label="Requested reads">
+    <button type="button" data-link="0" aria-pressed="true">A reads B</button>
+    <button type="button" data-link="1" aria-pressed="false">B reads C</button>
+    <button type="button" data-link="2" aria-pressed="false">C reads A</button>
+    <span class="cv-note"
+      >Toggle a requested connection. With shared Q/K, its reverse must get the same raw
+      score.</span
+    >
+  </div>
+  <div class="cv-pair">
+    <section class="cv-panel" data-kind="separate">
+      <h4>Separate Q and K projections</h4>
+      <div class="cv-drawing"></div>
+      <div class="cv-summary"></div>
+    </section>
+    <section class="cv-panel" data-kind="shared">
+      <h4>Shared Q/K projection</h4>
+      <div class="cv-drawing"></div>
+      <div class="cv-summary"></div>
+    </section>
+  </div>
+  <figcaption>
+    Solid arrows are requested reads; dashed arrows are forced reverse scores. These are unmasked
+    scores before softmax. Self-links are omitted.
+  </figcaption>
+  <noscript
+    >Separate query and key projections allow directed scores. Shared projections make the raw score
+    matrix symmetric, so every preferred direction has an equally scored reverse.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="choice-directions"
+  src="{{ '/_vis_code/attention-choices/directions.js' | relative_url }}"
+></script>
