@@ -1,0 +1,108 @@
+<style>
+  #projection-loops .pl-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0;
+    color: var(--item-color);
+  }
+  #projection-loops .pl-row > span:first-child {
+    font-size: 14px;
+  }
+  #projection-loops .pl-block strong {
+    display: block;
+    margin-bottom: 10px;
+  }
+  #projection-loops .pl-loop {
+    height: 70px;
+    position: relative;
+    margin: 24px 12% 0;
+    border: 2px solid #2c5fd1;
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+  }
+  #projection-loops .pl-loop::before {
+    content: '↑';
+    position: absolute;
+    left: -9px;
+    top: -17px;
+    color: #2c5fd1;
+    font-size: 25px;
+    background: #fafaf9;
+    line-height: 1;
+  }
+  #projection-loops .pl-loop span {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fafaf9;
+    padding: 0 12px;
+    color: #2c5fd1;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    #projection-loops .pl-loop {
+      height: auto;
+      border: 0;
+      margin: 20px 0 0;
+    }
+    #projection-loops .pl-loop::before {
+      display: none;
+    }
+    #projection-loops .pl-loop span {
+      position: static;
+      display: block;
+      transform: none;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-loops"
+  aria-label="Feed a layer's output through the same weights again"
+>
+  <div class="pv-stage">
+    <div class="pv-columns">
+      <section class="pv-panel">
+        <h4 class="pl-input-label"></h4>
+        <div class="pl-input"></div>
+        <span class="pv-small">2 tokens × 2 coordinates</span>
+      </section>
+      <div class="pv-panel pv-fixed pl-block" data-fixed>
+        <strong>Same block</strong><span>Attention + MLP</span>
+        <div class="pv-small">24 fixed weight entries</div>
+      </div>
+      <section class="pv-panel">
+        <h4 class="pl-output-label"></h4>
+        <div class="pl-output"></div>
+        <span class="pv-small">2 tokens × 2 coordinates</span>
+      </section>
+    </div>
+    <div class="pl-loop" aria-hidden="true"><span>Output becomes the next input</span></div>
+  </div>
+  <div class="pv-controls">
+    <button type="button" data-pass>Another pass</button
+    ><button type="button" data-reset>Reset</button
+    ><span class="pv-small pl-pass" aria-live="polite"></span>
+  </div>
+  <figcaption>
+    Click “Another pass” to send the output back through the same block. The token values change,
+    but their shape and the block's weights stay fixed. That's how another pass adds computation
+    without adding parameters. This is a small, untrained attention-and-MLP example; useful
+    refinement is something a real model has to learn.
+  </figcaption>
+  <noscript
+    >The same attention and MLP weights can process the previous pass's output because input and
+    output have the same dimensions.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-loops"
+  src="{{ '/_vis_code/transformer-projections/loops.js' | relative_url }}"
+></script>

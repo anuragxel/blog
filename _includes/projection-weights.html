@@ -1,0 +1,135 @@
+<link rel="stylesheet" href="{{ '/_vis_code/transformer-projections/style.css' | relative_url }}" />
+<script
+  defer
+  data-visualization="projection-shared"
+  src="{{ '/_vis_code/transformer-projections/shared.js' | relative_url }}"
+></script>
+<style>
+  #projection-weights .pw-input {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  #projection-weights .pw-input .pv-label {
+    display: inline;
+    margin-right: 12px;
+  }
+  #projection-weights .pw-results .pv-fixed {
+    display: inline-block;
+    min-width: 180px;
+  }
+  @media (max-width: 760px) {
+    #projection-weights .pw-results {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #projection-weights .pw-results .pv-panel + .pv-panel {
+      border: 0;
+      padding: 0;
+    }
+    #projection-weights .pw-results h4 {
+      font-size: 14px;
+    }
+    #projection-weights .pw-results .pv-fixed {
+      min-width: 0;
+      padding: 8px 4px;
+    }
+    #projection-weights .pw-weight .pv-matrix {
+      font-size: 14px;
+      gap: 5px 8px;
+      padding: 4px 6px;
+    }
+    #projection-weights .pw-vector .pv-matrix {
+      font-size: 16px;
+      gap: 6px;
+      padding: 4px 6px;
+    }
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-weights"
+  aria-label="Change an input token while its projection weights stay fixed"
+>
+  <div class="pv-stage">
+    <div class="pw-input">
+      <span class="pv-label">Input token <span data-tex-label="x"></span></span
+      ><span data-input-vector></span>
+    </div>
+    <div class="pv-columns pw-results">
+      <section class="pv-panel" data-projection="q" style="--item-color: #2c5fd1">
+        <h4 data-tex-label="q=xW_Q"></h4>
+        <div class="pv-fixed" data-fixed>
+          <span class="pv-label">Fixed <span data-tex-label="W_Q"></span></span
+          ><span class="pw-weight"></span>
+        </div>
+        <div class="pv-arrow" aria-hidden="true">↓</div>
+        <div class="pv-result">
+          <span class="pv-label">Query <span data-tex-label="q"></span></span
+          ><span class="pw-vector"></span>
+        </div>
+      </section>
+      <section class="pv-panel" data-projection="k" style="--item-color: #b25a16">
+        <h4 data-tex-label="k=xW_K"></h4>
+        <div class="pv-fixed" data-fixed>
+          <span class="pv-label">Fixed <span data-tex-label="W_K"></span></span
+          ><span class="pw-weight"></span>
+        </div>
+        <div class="pv-arrow" aria-hidden="true">↓</div>
+        <div class="pv-result">
+          <span class="pv-label">Key <span data-tex-label="k"></span></span
+          ><span class="pw-vector"></span>
+        </div>
+      </section>
+      <section class="pv-panel" data-projection="v" style="--item-color: #238164">
+        <h4 data-tex-label="v=xW_V"></h4>
+        <div class="pv-fixed" data-fixed>
+          <span class="pv-label">Fixed <span data-tex-label="W_V"></span></span
+          ><span class="pw-weight"></span>
+        </div>
+        <div class="pv-arrow" aria-hidden="true">↓</div>
+        <div class="pv-result">
+          <span class="pv-label">Value <span data-tex-label="v"></span></span
+          ><span class="pw-vector"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="pv-controls">
+    <label class="pv-slider"
+      ><span>First number in the token <output data-coordinate="0">1</output></span
+      ><input
+        type="range"
+        min="0"
+        max="4"
+        step="1"
+        value="1"
+        data-input="0"
+        aria-label="First number in the input token"
+    /></label>
+    <label class="pv-slider"
+      ><span>Second number in the token <output data-coordinate="1">2</output></span
+      ><input
+        type="range"
+        min="0"
+        max="4"
+        step="1"
+        value="2"
+        data-input="1"
+        aria-label="Second number in the input token"
+    /></label>
+  </div>
+  <figcaption>
+    The sliders change one input token, represented here by two numbers. Its query, key and value
+    change with it, but the three weight matrices stay put. The model stores the weights; it
+    computes the projections from the input. These small matrices are just an example.
+  </figcaption>
+  <noscript
+    >Changing x changes xW_Q, xW_K and xW_V. The projection weights themselves remain fixed at
+    inference.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-weights"
+  src="{{ '/_vis_code/transformer-projections/weights.js' | relative_url }}"
+></script>

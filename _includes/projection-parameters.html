@@ -1,0 +1,99 @@
+<style>
+  #projection-parameters .pp-total {
+    font: 30px var(--font-heading);
+    margin-bottom: 20px;
+  }
+  #projection-parameters .pp-bar {
+    display: flex;
+    height: 38px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #projection-parameters .pp-bar span {
+    background: var(--item-color);
+    transition: width 180ms;
+  }
+  #projection-parameters .pp-breakdown {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 40px;
+    margin-top: 22px;
+  }
+  #projection-parameters .pp-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+  }
+  #projection-parameters .pp-color {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--item-color);
+  }
+  #projection-parameters .pp-item output {
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #projection-parameters .pp-width {
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    #projection-parameters .pp-breakdown {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-parameters"
+  aria-label="Count the learned parameters as model depth and width change"
+>
+  <div class="pv-stage">
+    <div class="pp-total" aria-live="polite"></div>
+    <div class="pp-bar" aria-hidden="true"></div>
+    <div class="pp-breakdown"></div>
+  </div>
+  <div class="pv-controls">
+    <label class="pv-slider"
+      ><span>Transformer layers <output data-layers>24</output></span
+      ><input
+        type="range"
+        min="1"
+        max="48"
+        step="1"
+        value="24"
+        aria-label="Number of transformer layers"
+    /></label>
+    <label class="pp-width"
+      >Numbers per token
+      <select aria-label="Model width">
+        <option value="256">256</option>
+        <option value="512">512</option>
+        <option value="1024" selected>1,024</option>
+        <option value="2048">2,048</option>
+      </select></label
+    >
+  </div>
+  <figcaption>
+    Adding layers means storing more sets of weights. Making the layers wider means larger weight
+    matrices. These counts use an MLP four times the token width, eight attention heads, and
+    separate input and output embeddings for 32,000 vocabulary entries. Small bias and normalization
+    terms are left out. A longer input would use more activations, but wouldn't add any of these
+    parameters.
+  </figcaption>
+  <noscript
+    >At width 1024 and 24 layers, Q/K/V weights use 75,497,472 parameters, output projections
+    25,165,824, MLPs 201,326,592, and embeddings 65,536,000.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-parameters"
+  src="{{ '/_vis_code/transformer-projections/parameters.js' | relative_url }}"
+></script>

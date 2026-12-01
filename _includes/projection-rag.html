@@ -1,0 +1,95 @@
+<style>
+  #projection-rag .pr-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+  #projection-rag .pr-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  #projection-rag .pr-row {
+    display: grid;
+    grid-template-columns: 100px repeat(2, 52px);
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+    color: var(--item-color);
+    font-size: 15px;
+  }
+  #projection-rag .pr-row i {
+    height: 23px;
+    border: 1px solid var(--item-color);
+    background: var(--cell-fill);
+    border-radius: 2px;
+  }
+  #projection-rag .pr-weights {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+  }
+  #projection-rag .pr-weight .pv-label {
+    margin-bottom: 10px;
+  }
+  #projection-rag .pr-size {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  @media (max-width: 760px) {
+    #projection-rag .pr-layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    #projection-rag .pr-weights {
+      gap: 16px;
+    }
+    #projection-rag .pv-matrix {
+      font-size: 15px;
+      gap: 4px 10px;
+    }
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-rag"
+  aria-label="Add retrieved tokens without changing projection weights"
+>
+  <div class="pv-stage pr-layout">
+    <section>
+      <h4>Input tokens</h4>
+      <div class="pr-legend">
+        <span style="color: #2c5fd1">Question</span
+        ><span data-retrieval-legend style="color: #b25a16" hidden>Retrieved passage</span>
+      </div>
+      <div class="pr-rows"></div>
+      <div class="pr-size" aria-live="polite"></div>
+    </section>
+    <section class="pv-panel pv-fixed" data-fixed>
+      <h4>Same projection weights</h4>
+      <div class="pr-weights"></div>
+    </section>
+  </div>
+  <div class="pv-controls">
+    <button type="button" data-retrieval aria-pressed="false">Add retrieved passage</button>
+  </div>
+  <figcaption>
+    Adding a passage gives the model more tokens to read. Each token still has the same width, so
+    the longer sequence fits the same projection weights. Blue rows come from the question; orange
+    rows come from retrieval. Each word or punctuation mark is one token in this sketch, and the two
+    boxes show its two coordinates.
+  </figcaption>
+  <noscript
+    >The question has five illustrative tokens. Adding the retrieved passage adds six more rows,
+    while the token width and projection weights stay unchanged.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-rag"
+  src="{{ '/_vis_code/transformer-projections/rag.js' | relative_url }}"
+></script>

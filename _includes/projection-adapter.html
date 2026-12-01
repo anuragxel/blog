@@ -1,0 +1,102 @@
+<style>
+  #projection-adapter .pa-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  #projection-adapter .pa-row > span:first-child {
+    font-size: 14px;
+    min-width: 44px;
+    text-align: left;
+  }
+  #projection-adapter .pa-row .pv-matrix {
+    font-size: 16px;
+    gap: 6px 8px;
+  }
+  #projection-adapter .pa-input {
+    color: #b25a16;
+  }
+  #projection-adapter .pa-visual {
+    color: #b25a16;
+  }
+  #projection-adapter .pa-text {
+    color: #2c5fd1;
+  }
+  #projection-adapter .pa-model-input {
+    padding: 10px 0;
+    border: 1px solid var(--pv-line);
+    border-radius: 4px;
+  }
+  #projection-adapter[data-bypass='true'] .pa-model-input {
+    border-color: #b34141;
+  }
+  #projection-adapter[data-bypass='true'] .pv-fixed {
+    opacity: 0.45;
+  }
+  #projection-adapter .pa-status {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  #projection-adapter[data-bypass='true'] .pa-status {
+    color: #b34141;
+  }
+  #projection-adapter .pa-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  #projection-adapter .pa-check input {
+    accent-color: #2c5fd1;
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-adapter"
+  aria-label="Map visual features to the token width expected by a language model"
+>
+  <div class="pv-stage pv-columns">
+    <section class="pv-panel">
+      <h4>Vision features</h4>
+      <span class="pv-label pa-image"></span>
+      <div class="pa-input"></div>
+      <span class="pv-small">3 coordinates per token</span>
+    </section>
+    <section class="pv-panel">
+      <h4>Adapter</h4>
+      <div class="pv-fixed" data-fixed>
+        <span class="pv-label">Fixed <span data-tex-label="W_A"></span></span
+        ><span class="pa-weights"></span>
+      </div>
+      <div class="pv-result pa-formula" data-tex-label="H_v=ZW_A"></div>
+      <div class="pv-result pa-bypassed" hidden>Adapter bypassed</div>
+    </section>
+    <section class="pv-panel">
+      <h4>Language-model input</h4>
+      <span class="pv-label">Expects 2 coordinates per token</span>
+      <div class="pa-model-input"></div>
+      <div class="pa-status" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="pv-controls">
+    <button type="button" data-image>Change image</button
+    ><label class="pa-check"><input type="checkbox" data-bypass />Bypass adapter</label>
+  </div>
+  <figcaption>
+    The vision encoder has already produced the rows on the left. The adapter turns three numbers
+    per visual token into two, so they fit beside the text tokens. Bypass it to see the mismatch.
+    Changing the image changes the example features, while the adapter weights stay fixed. Training
+    still has to make those adapted features useful to the language model.
+  </figcaption>
+  <noscript
+    >A fixed 3-by-2 adapter maps each visual feature row from three coordinates to two, matching the
+    width of the language-model tokens.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-adapter"
+  src="{{ '/_vis_code/transformer-projections/adapter.js' | relative_url }}"
+></script>

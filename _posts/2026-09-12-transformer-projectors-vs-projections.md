@@ -10,12 +10,7 @@ It also turns out to be the handiest way I know to think about extending a pretr
 
 ## Projection weights vs projections
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/weights-vs-projections.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/weights-vs-projections.png' | relative_url }}" width="640" height="390" loading="lazy" alt="The same input X branches through separate projection weights W Q, W K, and W V to produce Q, K, and V. Weights are fixed at inference. Projections depend on X.">
-  </a>
-  <figcaption>The same input becomes queries, keys, and values through three learned weight matrices.</figcaption>
-</figure>
+{% include projection-weights.html %}
 
 Recall the per-layer setup:
 
@@ -33,12 +28,7 @@ is a fixed form $M = W_Q W_K^{T}$. The metric $M$ is parametric and the same for
 
 The separation enables composition. The attention parts of a stacked transformer can be read as $L$ soft $k$-NN lookups, each with its own learned metric and head structure, each operating on the reference set produced by the layer below. The MLP blocks between attention layers add parametric nonlinearities that the $k$-NN view ignores, and most of the parameter budget is concentrated there rather than in the projection weights.
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/parameter-overview.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/parameter-overview.png' | relative_url }}" width="640" height="480" loading="lazy" alt="Embedding and unembedding matrices surround L transformer layers. Within a layer, h heads have separate Q, K, and V weight matrices. Head outputs concatenate, pass through W O, then the MLP. Numbered markers match the four parameter groups in the list.">
-  </a>
-  <figcaption>The diagram shows where the four parameter groups fit within the model. Each head and layer has its own weights.</figcaption>
-</figure>
+{% include projection-parameters.html %}
 
 So a billion-parameter transformer decomposes into:
 
@@ -53,45 +43,25 @@ A handful of implications fall out cleanly from this picture.
 
 ## RAG is attention with additional external references
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/rag-context.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/rag-context.png' | relative_url }}" width="640" height="300" loading="lazy" alt="Context tokens of shape N by d and retrieved document tokens of shape M by d combine into an input of shape (N plus M) by d. The row count grows while the token width stays compatible with the same attention weights.">
-  </a>
-  <figcaption>Retrieved text is added to the context as more tokens, so the sequence gets longer without changing the token width.</figcaption>
-</figure>
+{% include projection-rag.html %}
 
 Retrieval-augmented generation {% cite lewis2020retrieval %} augments the context to include relevant documents from a corpus. Under the $k$-NN view, this is just handing the non-parametric estimator more reference points. $k$-NN language models {% cite khandelwal2020generalization %} take this one step further and interpolate the model's softmax with a literal nearest-neighbor lookup over a datastore of training-time hidden states, which is the framing of "soft k-NN over a learned metric" pushed to its logical end. The "RAG vs fine-tuning" debate is roughly "non-parametric estimation with a bigger reference set against parametric fitting on it", and the trade-offs look like the classical ones (though how relevant the retrieved data is matters as much as how much of it there is).
 
 ## The KV cache is the cached reference set
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/kv-cache.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/kv-cache.png' | relative_url }}" width="640" height="355" loading="lazy" alt="At one head, append a key of width d k and a value of width d v to the cached matrices. A query of width d k matches keys. The lookup returns a vector of width d v.">
-  </a>
-  <figcaption>The cache stores a new key and value for each token. Their widths stay the same as the sequence grows.</figcaption>
-</figure>
+{% include projection-cache.html %}
 
 At autoregressive inference, the $K$ and $V$ projections of past tokens never change once computed, because the projection weights $W_K, W_V$ are fixed, the past tokens are fixed, and causal masking prevents past positions from attending to newly appended tokens. They are cached once and reused for every subsequent generation step. Each new query position recomputes only its own $q, k, v$ and runs one fresh attention lookup against the cached reference set. The memory cost of the cache thus scales linearly with context length.
 
 ## Generalized tool calling fits the weight/activation picture
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/tool-context.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/tool-context.png' | relative_url }}" width="640" height="260" loading="lazy" alt="The request and tool descriptions enter the language model as context. With fixed inference weights, the model generates a tool name and arguments.">
-  </a>
-  <figcaption>Tool descriptions go into the context, where the model can use them to generate a tool call.</figcaption>
-</figure>
+{% include projection-tools.html %}
 
 Since $W_Q, W_K, W_V$ are data-invariant, what they encode at training time is the *notion* of similarity, not any particular tuples of (query, key, value). Thus, when a model is trained on tool use, the projection weights plausibly pick up something like "match a user request to an interface description, then route to the matching slots". The specific tool name, parameter schema, and function ABI live in the data-dependent projections (available reference set) at inference time. That separation is consistent with models calling tools they have not seen at training time, as long as the new tool descriptions live in the context.
 
 ## Test-time scaling via layer reuse (a.k.a. looped transformers)
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/layer-reuse.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/layer-reuse.png' | relative_url }}" width="640" height="270" loading="lazy" alt="A transformer block accepts and returns N by d tokens of conceptual Type Concept. Its output fits its input, allowing another pass through the same weights.">
-  </a>
-  <figcaption>A block’s output can be fed back through the same block. Whether that helps depends on how the model is trained.</figcaption>
-</figure>
+{% include projection-loops.html %}
 
 Two earlier framings combine here. The weight/activation split says the per-layer projection weights $W_Q, W_K, W_V$ are data-invariant, so the same attention operation can be applied to whatever activations it sees, including activations that came out of the same operation a moment earlier. The dim-preservation property says the output of a self-attention block sits in the same $\mathbb{R}^{N \times d}$ as the input, so feeding the layer's output back into itself is a type-correct thing to do (i.e., it obeys the I/O contract semantics of the operation). In this (conceptual) type-based view, the layer accepts and returns tokens of `Type[Concept]`, so its outputs can be fed back in for further refinement. Put together, the architecture supports running the same layer multiple times against an evolving reference set, deepening the computation at test time without any new parameters.
 
@@ -101,12 +71,7 @@ There is one caveat here. The MLP block applied between attention layers is also
 
 ## Chaining multimodal models
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/multimodal-adapter.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/multimodal-adapter.png' | relative_url }}" width="640" height="390" loading="lazy" alt="The adapter maps Type[Visual] features of width d v into Type[LinguoVisual] tokens of width d. These join Type[Language] tokens at the VLM input, labeled Type[Union[Language, LinguoVisual]].">
-  </a>
-  <figcaption>The adapter learns to convert visual features into tokens that the language model can process alongside text.</figcaption>
-</figure>
+{% include projection-adapter.html %}
 
 We can then think about how pretrained models can be chained across modalities: an encoder supplies tokens, a learned adapter maps them to a representation the language model can use, and the language model processes the resulting tokens. Consider a vision encoder connected through a linear adapter, as in LLaVA {% cite liu2023visual %}. In our row-vector convention, an image $I$ becomes a sequence of visual features $Z = E_{\mathrm{vision}}(I) \in \mathbb{R}^{N_v \times d_v}$, and the adapter maps these to:
 

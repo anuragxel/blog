@@ -1,0 +1,76 @@
+<style>
+  #projection-tools .pt-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px 150px 24px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  #projection-tools .pt-request {
+    margin-bottom: 18px;
+  }
+  #projection-tools .pt-request .pv-label {
+    margin-bottom: 5px;
+  }
+  #projection-tools .pt-model {
+    text-align: center;
+  }
+  #projection-tools .pt-model strong {
+    display: block;
+    margin-bottom: 8px;
+  }
+  #projection-tools .pt-call {
+    color: #2c5fd1;
+  }
+  @media (max-width: 760px) {
+    #projection-tools .pt-flow {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    #projection-tools .pv-arrow {
+      transform: rotate(90deg);
+      margin: 0;
+    }
+    #projection-tools .pt-model {
+      max-width: 200px;
+      justify-self: center;
+    }
+  }
+</style>
+<figure
+  class="projection-vis"
+  id="projection-tools"
+  aria-label="Change a supplied tool interface while keeping the model weights fixed"
+>
+  <div class="pv-stage pt-flow">
+    <section>
+      <h4>Context</h4>
+      <div class="pt-request"><span class="pv-label">Request</span>Add 2 and 3.</div>
+      <span class="pv-label">Tool interface</span>
+      <div class="pv-code pt-interface"></div>
+    </section>
+    <span class="pv-arrow" aria-hidden="true">→</span>
+    <div class="pv-fixed pt-model" data-fixed>
+      <strong>Trained model</strong><span class="pv-small">Same weights</span>
+    </div>
+    <span class="pv-arrow" aria-hidden="true">→</span>
+    <section>
+      <h4>Illustrated tool call</h4>
+      <div class="pv-code pt-call" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="pv-controls"><button type="button" data-interface>Change tool interface</button></div>
+  <figcaption>
+    The request stays the same, but the tool's name and argument names change. The illustrated call
+    follows the interface supplied in the context. Those details can change from one request to the
+    next while the trained model's weights stay fixed.
+  </figcaption>
+  <noscript
+    >The interface sum(a, b) produces the illustrated call sum(a=2, b=3). Changing it to add(left,
+    right) changes the call's name and argument names.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="projection-tools"
+  src="{{ '/_vis_code/transformer-projections/tools.js' | relative_url }}"
+></script>

@@ -1,0 +1,218 @@
+.projection-vis {
+  --pv-ink: #18181b;
+  --pv-muted: #52525b;
+  --pv-line: #dedee3;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1060px, calc(100vw - 40px));
+  max-width: none;
+  margin: 2rem 0;
+  padding: 20px;
+  font: 16px/1.5 var(--font-body);
+  color: var(--pv-ink);
+}
+.projection-vis * {
+  box-sizing: border-box;
+}
+.projection-vis .pv-stage {
+  border-block: 1px solid var(--pv-line);
+  padding: 22px 0;
+}
+.projection-vis .pv-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+}
+.projection-vis .pv-panel {
+  min-width: 0;
+  text-align: center;
+}
+.post__content .projection-vis h4 {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.projection-vis .pv-label {
+  display: block;
+  font-size: 14px;
+  color: var(--pv-muted);
+  margin-bottom: 8px;
+}
+.projection-vis .pv-matrix {
+  position: relative;
+  display: inline-grid;
+  gap: 6px 14px;
+  padding: 5px 12px;
+  border-inline: 2px solid currentColor;
+  font: 18px/1.4 var(--font-mono);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.projection-vis .pv-matrix::before,
+.projection-vis .pv-matrix::after {
+  content: '';
+  position: absolute;
+  inset-inline: -2px;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    currentColor 7px,
+    transparent 7px,
+    transparent calc(100% - 7px),
+    currentColor calc(100% - 7px)
+  );
+}
+.projection-vis .pv-matrix::before {
+  top: 0;
+}
+.projection-vis .pv-matrix::after {
+  bottom: 0;
+}
+.projection-vis .pv-matrix span {
+  min-width: 1.4em;
+  text-align: center;
+}
+.projection-vis .pv-fixed {
+  border: 1px solid #bcbcc5;
+  border-radius: 4px;
+  background: #f0f0f1;
+  padding: 16px;
+  color: #3f3f46;
+}
+.projection-vis .pv-result {
+  color: var(--item-color, #2c5fd1);
+  margin-top: 18px;
+}
+.projection-vis .pv-arrow {
+  color: #71717a;
+  font-size: 24px;
+  margin: 8px 0;
+  text-align: center;
+}
+.projection-vis .pv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 20px;
+}
+.projection-vis button,
+.projection-vis select {
+  padding: 8px 12px;
+  border: 1px solid #bcbcc5;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: 14px/1.4 var(--font-body);
+}
+.projection-vis button {
+  cursor: pointer;
+}
+.projection-vis button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.projection-vis button[aria-pressed='true'] {
+  border-color: #2c5fd1;
+  color: #244ea8;
+  background: #eaf0fe;
+}
+.projection-vis button:focus-visible,
+.projection-vis input:focus-visible,
+.projection-vis select:focus-visible {
+  outline: 2px solid #2c5fd1;
+  outline-offset: 3px;
+}
+.projection-vis input[type='range'] {
+  width: 100%;
+  accent-color: var(--item-color, #2c5fd1);
+  cursor: pointer;
+}
+.projection-vis .pv-slider {
+  flex: 1 1 180px;
+  max-width: 300px;
+  font-size: 14px;
+}
+.projection-vis .pv-slider > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.projection-vis .pv-summary {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.projection-vis .pv-small {
+  font-size: 14px;
+  color: var(--pv-muted);
+}
+.projection-vis .pv-code {
+  padding: 12px;
+  background: #f0f0f1;
+  border: 1px solid var(--pv-line);
+  border-radius: 4px;
+  font: 14px/1.65 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.projection-vis .pv-change {
+  animation: pv-change 400ms ease-out;
+}
+@keyframes pv-change {
+  from {
+    background-color: #dce7ff;
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.post__content .projection-vis figcaption {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--pv-muted);
+}
+.projection-vis .katex {
+  font-size: 1.05em;
+}
+.projection-vis svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.projection-vis svg text {
+  font: 16px var(--font-body);
+  fill: var(--pv-muted);
+}
+@media (max-width: 760px) {
+  .projection-vis {
+    width: 100%;
+    left: 0;
+    transform: none;
+    padding: 16px 0;
+  }
+  .projection-vis .pv-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .projection-vis .pv-columns > .pv-panel + .pv-panel {
+    padding-top: 22px;
+    border-top: 1px solid var(--pv-line);
+  }
+  .projection-vis .pv-slider {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projection-vis * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
