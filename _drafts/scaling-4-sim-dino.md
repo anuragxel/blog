@@ -6,16 +6,7 @@ description: Two parameter trees, two update rules, and one loss that couples th
 
 This is the last part of a four-part series on scaling up model (pre-)training. We covered the [major families of visual SSL]({% post_url 2026-09-18-scaling-1-visual-ssl %}), saw that [distributed training is mostly placement of arrays plus a handful of MPI collectives]({% post_url 2026-09-18-scaling-2-parallelism %}), and [wrote those placements in JAX]({% post_url 2026-09-19-scaling-3-why-jax-is-cool %}). Now let's put all of it to work on an actual self-supervised method, SimDINO {% cite wu2025simplifying %}.
 
-I'm not going to walk through the ViT. It's a standard ViT, and you've seen a hundred of them (the full code is in the companion repo). What I want to show is the training loop, because that's where SimDINO gets interesting. Stripped down, a SimDINO step has:
-
-1. **Two parameter trees**, a student and a teacher, with the same structure.
-2. **Two update rules.** The student follows the gradient, and the teacher follows the student.
-3. **One gradient boundary.** Gradients flow into the student and never into the teacher.
-4. **One loss that couples the whole batch**, through the coding rate.
-
-Each of these turns out to be a line or two of JAX. The fourth one is also where everything from parts 2 and 3 comes back to bite us, so it gets the most attention.
-
-## SimDINO, again, but with intuition
+## SimDINO with intuition
 
 Recall from part 1 that DINO {% cite caron2021emerging %} matches a student to an EMA teacher across crops, and that it avoids collapse through a fragile balancing act between centering and sharpening. SimDINO throws out that machinery (along with the prototypes and the softmax) and does two things instead.
 

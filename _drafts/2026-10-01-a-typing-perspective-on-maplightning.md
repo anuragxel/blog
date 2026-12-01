@@ -1,24 +1,24 @@
 ---
 layout: post
 title: Tokens and Types for Decoding MapLightning
-description: A Curious Case of an Implicit Type Mismatch.
+description: A Curious Case of an Implicit ML Type Mismatch.
 ---
 
-We recently wrote a paper on [online vectorized HD map construction](https://arxiv.org/pdf/2610.01905), which is the problem of taking all the sensors (in our case, rigged cameras) on a vehicle and emitting the map elements (lanes, crosswalks, etc.) at runtime. MapLightning is both faster and more accurate than the bird's-eye-view (BEV)-based methods we compare against. I'll take a [type-based view]({% post_url 2026-09-12-transformer-projectors-vs-projections %}) to explain our work. This post is my perspective on the design intuition behind MapLightning, using token types to reason about its architectural choices.
+We recently wrote a paper on [online vectorized HD map construction](https://arxiv.org/pdf/2610.01905) {% cite zheng2026maplightning %}, which is the problem of taking input from the sensors on a vehicle (in our case, a camera rig) and emitting map elements (lanes, crosswalks, etc.) at runtime. MapLightning is both faster and more accurate than the bird's-eye-view (BEV)-based methods we compare against. I'll take a [type-based view]({% post_url 2026-09-12-transformer-projectors-vs-projections %}) {% cite ghosh2026projections %} to explain our work. This post is my perspective on the design intuition behind MapLightning, using token types to reason about its architectural choices.
 
-This type-based (or more provocatively, functional) perspective is popular in the broader machine learning community. For example, [Neural Networks, Types, and Functional Programming](https://colah.github.io/posts/2015-09-NN-Types-FP/) popularized treating neural network representations as types and layers as functions between them. This post provides a working example in that vein to help fellow practitioners in Vision and Robotics reason about their architectural choices in day-to-day machine learning expeditions.
+This type-based (or more provocatively, functional) perspective is popular in the broader machine learning community. For example, [Neural Networks, Types, and Functional Programming](https://colah.github.io/posts/2015-09-NN-Types-FP/) popularized treating neural network representations as types and layers as functions between them. This post provides a working example in that vein to help fellow practitioners in vision and robotics reason about their architectural choices in day-to-day machine learning expeditions.
 
-## An Architecture in Types
+## An ML Architecture in Types
 
-Thinking about token types helps us choose both the intermediate representations and the attention operations for learning these representations. I’m using types here to describe the information our learned tokens are supposed to represent.
+Remember from our discussion about [transformers]({% post_url 2026-05-03-transformer-no-bottleneck %}) {% cite ghosh2026bottleneck %} that they won't die easily and are here to stay. So we need to think in terms of [projections]({% post_url 2026-09-12-transformer-projectors-vs-projections %}#projection-weights-vs-projections) {% cite ghosh2026projections %} (a.k.a. tokens) when designing transformer-like architectures. Thinking about token types helps us choose both the intermediate representations and the operations, attention or otherwise, used to learn them. I’m using types here to describe the information our learned tokens are supposed to represent.
 
 We start with a bunch of image tokens from a backbone, one set per camera per timestep, so `List[Type[Image]]`. We want to end up with polylines representing individual HD map elements, so they are essentially `List[Tuple[Type[Polyline], Type[MapCategory]]]`. I'll omit the HD map element category for simplicity of explanation and just use `List[Type[Polyline]]`.
 
-These HD map elements are very sparse while our multi-view imagery input is very dense, so there's room to be fast if we find the representational bottleneck (if any). It doesn't hurt that such a model would run on safety-critical systems (like a car or a truck), so it's good to make it as fast as possible while maintaining or even improving accuracy.
+These HD map elements are very sparse, while our multi-view imagery input is very dense, so there's room to be fast if we find the representational bottleneck (if any). Such a model would run in safety-critical systems (like a car or a truck), so it's good to make it as fast as possible while maintaining or even improving accuracy.
 
 Our contribution: instead of using the more common `Type[BEV]` tokens as the intermediate representation, we adopt `Type[FlatMap]` tokens, or a flat map token representation. Unlike BEV tokens, these tokens don't have assigned locations on a grid.
 
-## Removing the BEV grid inductive bias (a.k.a. fixing a type mismatch)
+## Removing the BEV grid inductive bias (a.k.a. fixing an ML type mismatch)
 
 The usual architectures {% cite liao2025maptrv2 li2022bevformer philion2020lift %} use a bird's-eye-view grid for this intermediate. BEV is a natural choice for driving: a top-down view puts lanes, crosswalks, and vehicles into a shared spatial frame, much like a road map. 
 
@@ -30,19 +30,21 @@ Second, why force the model to organize its features around a pose estimate that
 
 Our strategy is to let the architecture implicitly learn these relationships. For example, instead of providing pose input, we let the network learn the relationship between cameras and timesteps through learned position embeddings. 
 
-The important choice is what we ask those tokens to represent and which tokens we allow to change while learning that representation. When we consider the `Type[FlatMap]`, we expect it to be a lot smaller than `Type[BEV]`. We can make this change because the output representation is a `List` of sparse `Type[Polyline]`. Geometry is still pretty important though: our predictions need to be in canonical coordinates (e.g., the current ego frame).
+The important choice is what we ask those tokens to represent and which tokens we allow to change while learning that representation. We expect the `Type[FlatMap]` representation to be a lot smaller than `Type[BEV]`. We can make this change because the output representation is a `List` of sparse `Type[Polyline]`. Geometry is still pretty important, though.
+
+Our predictions need to be in the current ego frame, and the supervision tells the network what those coordinates should be. But does every intermediate token need an assigned coordinate too? I think using BEV tokens as intermediates bundles these separate architectural decisions together. We can require geometric outputs while giving the intermediate representation more freedom.
 
 ## The Choice of Operation Also Matters: Cross- or self-attention?
 
 So we have a small set of learned tokens that need to become `Type[FlatMap]` by reading from `List[Type[Image]]`. There are two obvious ways to do this. The first is cross-attention, where the map tokens are queries and the image tokens are fixed keys and values. The second is self-attention over everything concatenated together.
 
-It's not obvious but self-attention is the right operation here. It is more accurate than cross-attention, and cross-attention alone is actually a bit worse than the BEV grid.
+It's not obvious, but self-attention is the right operation here. It is more accurate than cross-attention, and cross-attention alone is actually a bit worse than the BEV grid.
 
 Here's the mental model. `List[Type[Image]]` is not what we'd actually like to read from. Each camera's tokens have information about that camera's field of view and nothing about the others. I think we'd like them to become `Type[MultiViewImageRep]` by attending to each other. If the list of image tokens stays fixed, then the `Type[FlatMap]` tokens have to do the fusion and the summarizing at the same time. With self-attention, the job of the eventual `Type[FlatMap]` tokens is easier: summarize a representation whose tokens have already exchanged information.
 
-Instead of learning only `List[Type[Image]] -> Type[FlatMap]`, we jointly learned `(List[Type[Image]], Type[FlatMap]) -> (Type[MultiViewImageRep], Type[FlatMap])`, where the input map tokens are learned queries and the output map tokens contain information about the scene. We then discarded the updated image tokens, `Type[MultiViewImageRep]`, and kept the map tokens for decoding. 
+Instead of learning only `List[Type[Image]] -> Type[FlatMap]`, we jointly learn `(List[Type[Image]], Type[FlatMap]) -> (Type[MultiViewImageRep], Type[FlatMap])`, where the input map tokens are learned queries and the output map tokens contain information about the scene. We then discard the updated image tokens, `Type[MultiViewImageRep]`, and keep the map tokens for decoding.
 
-Another possibility would be to separate these two operations. We could have first created a mapping `List[Type[Image]] -> Type[MultiViewImageRep]` via self-attention and then used cross-attention to map `(Type[MultiViewImageRep], Type[FlatMap]) -> Type[FlatMap]`, letting the map queries read from the fused image representation. Our design combines image fusion and map-token updates in a shared self-attention stack, avoiding a separate fusion stage.
+Another possibility would be to separate these two operations. We could first create a mapping `List[Type[Image]] -> Type[MultiViewImageRep]` via self-attention and then use cross-attention to map `(Type[MultiViewImageRep], Type[FlatMap]) -> Type[FlatMap]`, letting the map queries read from the fused image representation. Our design combines image fusion and map-token updates in a shared self-attention stack, avoiding a separate fusion stage.
 
 The rule of thumb: use cross-attention when the source tokens already represent what we wish to read from, and self-attention when the source tokens still need to exchange information among themselves. If memory is a constraint, say due to token count, only then move on to more specialized mechanisms.
 
@@ -54,17 +56,19 @@ We can view the decoder design in the same light. After self-attention, `Type[Fl
 
 Getting an architecture win that is both faster and more accurate is far more difficult than optimizing for one over the other. Self-attention and cross-attention have been optimized to death {% cite dao2022flashattention %}. The bigger win comes from having far fewer tokens to attend over, rather than from a specialized representation like BEV.
 
-The takeaway is: combining fast primitives with fewer, more flexible intermediate representations gives us a model architecture that is both faster and more accurate.
+The takeaway is: combining fast primitives with fewer tokens in a more flexible intermediate representation gives us a model architecture that is both faster and more accurate.
 
 ## Isn't this obvious?
 
-In hindsight, sure. BEV is a natural representation for driving, so it is easy to carry that choice into a task without questioning whether we need it. Thinking about the output as sparse polylines gave us a reason to reconsider the intermediate representation. The choice of operation between cross-attention and self-attention is also not obvious, because the immediate reaction of any practitioner (including us!) is to reach for cross-attention first.
+In hindsight, sure. BEV is a natural and long-standing representation in driving architectures, so it is easy to carry that choice into a task without questioning whether we need it. Thinking about the output as sparse polylines gave us a reason to reconsider the intermediate representation. The choice between cross-attention and self-attention is also not obvious. The immediate reaction of any practitioner (including us!) is to reach for cross-attention first: intuitively, the runtime and memory costs of self-attention don't seem worth the prize (accuracy).
 
 The experiments show that *attention* to these details pays off in both the speed and accuracy of MapLightning. The type-based view is merely complementary to the actual rigor of the experimental work in the paper: it makes these choices easier to think about and easier to spot the next time we design architectures for vision and robotics tasks.
 
+If we wanted to extend this to an end-to-end driving architecture, we'd have to think about the other output types too. Mapping gives us `List[Type[Polyline]]`, but occupancy gives us `Type[OccupancyVoxel]`, which is dense. The choice of intermediate representation is less obvious when it has to serve multiple and occasionally conflicting purposes. I think this is another place where the type-based view could be useful: figuring out what representations can be shared across tasks and what needs its own representation.
+
 ## Conclusion
 
-We discussed the design principle for working with transformers and fixing implicit type mismatches and choosing the right operation. Thinking about what the tokens represent makes the architectural choices easier to reason about. I'd love to see someone give this treatment of types for intermediate representations a more formal foundation (and a nice library for everyone to use in day-to-day work). Projects like [DSPy](https://dspy.ai/), which introduced type signatures and contracts to LLM prompting, are inspirations for this direction.
+We discussed how thinking in types helps us design transformer architectures, fix implicit ML type mismatches, and choose the right operations. Thinking about what the tokens represent makes the architectural choices easier to reason about. I'd love to see someone give this treatment of types for intermediate representations a more formal foundation (and a nice library for everyone to use in day-to-day work). [Typing tensors by their shapes]({% post_url 2026-09-19-scaling-3-why-jax-is-cool %}#style-choices) {% cite ghosh2026jax %} helps move us from ML alchemy to ML that's easier to reason about, but I'd like tensor types to also capture what our tensors mean. Projects like [DSPy](https://dspy.ai/), which introduced type signatures and contracts to LLM prompting, are inspirations for this direction.
 
 ## Further reading (for me too)
 
