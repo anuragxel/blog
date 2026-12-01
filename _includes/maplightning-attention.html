@@ -1,0 +1,118 @@
+<style>
+
+.attention-figure { --ink: #18181b; --muted: #52525b; --line: #dedee3; --blue: #2c5fd1; --blue-soft: #eaf0fe; --orange: #a74a18; --orange-soft: #fff0e6; --purple: #7150a1; max-width: 1120px; padding: 42px 32px; margin: 0 auto; font: 16px/1.55 'IBM Plex Sans', sans-serif; }
+.attention-figure * { box-sizing: border-box; }
+.attention-figure h3, .attention-figure h4, .attention-figure button { font-family: 'Space Grotesk', sans-serif; }
+.attention-figure p { margin: 0; }
+.attention-figure .figure-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.attention-figure button { cursor: pointer; border: 1px solid #c9c9d0; color: var(--muted); background: transparent; font-size: 14px; padding: 10px 15px; border-radius: 5px; }
+.attention-figure button[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue); }
+.attention-figure button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.attention-figure .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.attention-figure .legend span { display: inline-flex; gap: 6px; align-items: center; }
+.attention-figure .legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.attention-figure .legend-image { background: var(--blue-soft); border: 1px solid var(--blue); }
+.attention-figure .legend-map { background: var(--orange-soft); border: 1px solid var(--orange); }
+.attention-figure .legend-selected { background: #fff; outline: 2px solid var(--ink); outline-offset: 2px; }
+.attention-figure .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.attention-figure .panel { min-width: 0; padding: 22px 20px 20px; display: flex; flex-direction: column; }
+.attention-figure .panel:first-child { padding-left: 0; }
+.attention-figure .panel:last-child { padding-right: 0; }
+.attention-figure .panel + .panel { border-left: 1px solid var(--line); }
+.attention-figure .diagram { margin: 12px -5px 0; }
+.attention-figure .diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
+.attention-figure .diagram text { font-family: 'IBM Plex Sans', sans-serif; fill: var(--muted); font-size: 13px; }
+.attention-figure .diagram .group-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--blue); }
+.attention-figure .diagram .map-label { fill: var(--orange); }
+.attention-figure .diagram .hint { font-size: 12px; paint-order: stroke; stroke: #fafaf9; stroke-width: 4px; stroke-linejoin: round; }
+.attention-figure .diagram .node { cursor: pointer; }
+.attention-figure .diagram .node rect { transition: fill .16s, opacity .16s; }
+.attention-figure .diagram .node:focus { outline: none; }
+.attention-figure .diagram .node:focus rect, .attention-figure .diagram .node:hover rect { stroke-width: 2.5; }
+.attention-figure .diagram .node.image rect { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.4; }
+.attention-figure .diagram .node.map rect { fill: var(--orange-soft); stroke: var(--orange); stroke-width: 1.4; }
+.attention-figure .diagram .node.selected .selection-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.attention-figure .diagram .node.muted { opacity: .35; }
+.attention-figure .diagram .node.source.image rect { fill: #c8d7f8; }
+.attention-figure .diagram .node.source.map rect { fill: #f3ccad; }
+.attention-figure .diagram .edge { fill: none; stroke: var(--blue); stroke-width: 1.5; opacity: .7; pointer-events: none; }
+.attention-figure .diagram .edge.from-map { stroke: var(--orange); }
+.attention-figure .diagram .geometry { fill: #f4f4f5; stroke: #a1a1aa; stroke-width: 1; }
+.attention-figure .diagram .projection { stroke: #a1a1aa; stroke-dasharray: 4 3; }
+.attention-figure .diagram .bev-cell { fill: #f5f5f4; stroke: #c8c8cd; stroke-width: .6; }
+.attention-figure .diagram .grid-hint { font-size: 11px; }
+.attention-figure .type-note { min-height: 74px; margin: 0 0 11px; font-size: 13px; color: var(--muted); }
+.attention-figure .type-note code { display: block; font: 11.5px/1.8 'JetBrains Mono', monospace; color: var(--ink); overflow-wrap: anywhere; }
+.attention-figure .type-note .result-type { color: var(--purple); }
+.attention-figure .explanation { font-size: 14px; line-height: 1.55; flex: 1;  }
+.attention-figure .explanation strong { font-weight: 600; }
+.attention-figure .selection-summary { padding: 18px 0 0; font-size: 15px; font-style: italic; text-align: center; }
+.attention-figure a { color: var(--blue); text-decoration: none; }
+.attention-figure a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+.attention-figure { padding: 28px 20px; }
+.attention-figure .panels { grid-template-columns: 1fr; }
+.attention-figure .panel, .attention-figure .panel:first-child, .attention-figure .panel:last-child { padding: 24px 0; }
+.attention-figure .panel + .panel { border-left: 0; border-top: 1px solid var(--line); }
+.attention-figure .diagram { width: 100%; max-width: 390px; margin: 10px auto 0; }
+.attention-figure .type-note, .attention-figure .explanation { min-height: 0; }
+.attention-figure .type-note code { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .diagram .node rect { transition: none; } }
+@media print { .figure-controls { display: none; } .attention-figure { padding: 0; } }
+#attention-figure.attention-figure--embedded {
+  position: relative; left: 50%; transform: translateX(-50%);
+  width: min(1100px, calc(100vw - 40px)); max-width: none;
+  margin: 2rem 0; padding: 24px;
+  background: var(--bg-primary, #fafaf9);
+}
+#attention-figure p { margin: 0; }
+#attention-figure .panel h4 {
+  font-size: 19px; line-height: 1.3; letter-spacing: -.025em;
+  margin: 0 0 4px; padding: 0; border: 0;
+}
+#attention-figure .type-note code {
+  background: none; border: 0; padding: 0; border-radius: 0;
+}
+@media (max-width: 760px) {
+  #attention-figure.attention-figure--embedded {
+    width: 100%; left: 0; transform: none; padding: 24px 0;
+  }
+}
+
+</style>
+<figure aria-label="BEV projection, cross-attention, and joint self-attention" class="attention-figure attention-figure--embedded" id="attention-figure">
+<div aria-label="Choose which token to inspect" class="figure-controls" role="group">
+<button aria-pressed="false" data-inspect="image" type="button">Image token</button>
+<button aria-pressed="true" data-inspect="map" type="button">Map token</button>
+</div>
+<div aria-label="Diagram legend" class="legend">
+<span><i class="legend-image"></i>Image token</span>
+<span><i class="legend-map"></i>Map token / BEV cell</span>
+<span><i class="legend-selected"></i>Selected token</span>
+<span>Solid lines: incoming attention. Dashed: geometric projection.</span>
+</div>
+<div class="panels">
+<section aria-labelledby="bev-title" class="panel" data-method="bev">
+<h4 id="bev-title">BEV projection</h4>
+<div class="diagram"></div>
+<div class="type-note"></div>
+<div class="explanation"></div>
+</section>
+<section aria-labelledby="cross-title" class="panel" data-method="cross">
+<h4 id="cross-title">Cross-attention</h4>
+<div class="diagram"></div>
+<div class="type-note"></div>
+<div class="explanation"></div>
+</section>
+<section aria-labelledby="self-title" class="panel" data-method="self">
+<h4 id="self-title">Joint self-attention</h4>
+<div class="diagram"></div>
+<div class="type-note"></div>
+<div class="explanation"></div>
+</section>
+</div>
+<p aria-live="polite" class="selection-summary"></p>
+<noscript><p>Cross-attention updates map queries using fixed image features. Joint self-attention updates both groups using the entire sequence. BEV projection assigns features to spatial cells using geometry.</p></noscript>
+</figure>
+<script defer data-visualization="maplightning-attention" src="{{ '/_vis_code/maplightning-attention/script.js' | relative_url }}"></script>
