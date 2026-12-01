@@ -1,0 +1,80 @@
+<style>
+  #token-memory .tv-stream {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: var(--tv-muted);
+  }
+  #token-memory .tv-stream-token {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 30px;
+    border: 1px solid var(--token-color);
+    border-radius: 3px;
+    color: var(--token-color);
+  }
+  #token-memory .tv-future {
+    opacity: 0.2;
+  }
+  #token-memory .tv-current {
+    outline: 2px solid var(--token-color);
+    outline-offset: 2px;
+  }
+  #token-memory .tv-state-cell {
+    fill: #e4e4e8;
+    animation: tv-state-update 650ms ease-out;
+  }
+  @keyframes tv-state-update {
+    from {
+      fill: var(--token-color);
+    }
+    to {
+      fill: #e4e4e8;
+    }
+  }
+</style>
+<figure
+  class="token-vis"
+  id="token-memory"
+  aria-label="A growing transformer cache versus a recurrent state of fixed width"
+>
+  <div class="tv-controls">
+    <button type="button" data-action="next">Next token</button>
+    <button type="button" data-action="play" aria-pressed="false">Play loop</button>
+    <button type="button" data-action="reset">Reset</button>
+    <span class="tv-note"
+      >One layer, processing a sequence from left to right. Vector widths stay fixed. The cells show
+      storage slots, not actual values.</span
+    >
+  </div>
+  <div class="tv-stream" aria-label="Input stream"></div>
+  <div class="tv-pair">
+    <section class="tv-panel" data-kind="transformer">
+      <h4>Transformer</h4>
+      <div class="tv-drawing"></div>
+      <div class="tv-summary" aria-live="polite"></div>
+    </section>
+    <section class="tv-panel" data-kind="recurrent">
+      <h4>Recurrent model</h4>
+      <div class="tv-drawing"></div>
+      <div class="tv-summary" aria-live="polite"></div>
+    </section>
+  </div>
+  <figcaption>
+    The next token can read the stored key/value entries. In the recurrent model, it receives the
+    history through the updated state.
+  </figcaption>
+  <noscript
+    >A transformer stores separate keys and values for past tokens. A recurrent model updates the
+    same fixed-width state with each new token.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="token-memory"
+  src="{{ '/_vis_code/transformer-bottleneck/memory.js' | relative_url }}"
+></script>

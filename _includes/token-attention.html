@@ -1,0 +1,205 @@
+<style>
+  .token-vis {
+    --tv-ink: #18181b;
+    --tv-muted: #52525b;
+    --tv-line: #dedee3;
+    --tv-bg: #fafaf9;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1060px, calc(100vw - 40px));
+    max-width: none;
+    margin: 2rem 0;
+    padding: 20px;
+    font: 14px/1.5 var(--font-body);
+    color: var(--tv-ink);
+  }
+  .token-vis * {
+    box-sizing: border-box;
+  }
+  .token-vis .tv-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .token-vis button {
+    padding: 8px 12px;
+    border: 1px solid #bcbcc5;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tv-ink);
+    font: 14px/1.4 var(--font-heading);
+    cursor: pointer;
+  }
+  .token-vis button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .token-vis button[aria-pressed='true'] {
+    border-color: #2c5fd1;
+    color: #244ea8;
+    background: #eaf0fe;
+  }
+  .token-vis button:focus-visible,
+  .token-vis [role='button']:focus-visible {
+    outline: 2px solid #2c5fd1;
+    outline-offset: 3px;
+  }
+  .token-vis .tv-note {
+    flex: 1 1 380px;
+    font-size: 13px;
+    color: var(--tv-muted);
+  }
+  .token-vis .tv-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 18px 0;
+    border-top: 1px solid var(--tv-line);
+    border-bottom: 1px solid var(--tv-line);
+  }
+  .token-vis .tv-panel {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .token-vis .tv-panel + .tv-panel {
+    border-left: 1px solid var(--tv-line);
+  }
+  .post__content .token-vis h4 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .token-vis svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .token-vis svg text {
+    font: 13px var(--font-body);
+    fill: var(--tv-muted);
+    pointer-events: none;
+  }
+  .token-vis .tv-math {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--token-color, var(--tv-ink));
+  }
+  .token-vis .tv-math .katex {
+    font-size: 1em;
+  }
+  .token-vis .tv-slot {
+    fill: var(--tv-bg);
+    stroke: var(--token-color);
+    stroke-width: 1.5;
+  }
+  .token-vis .tv-query {
+    cursor: pointer;
+  }
+  .token-vis .tv-query[aria-pressed='true'] .tv-slot,
+  .token-vis .tv-selected {
+    stroke-width: 3;
+  }
+  .token-vis .tv-edge {
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .token-vis .tv-summary {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .post__content .token-vis figcaption {
+    margin-top: 12px;
+    text-align: center;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--tv-muted);
+  }
+  .token-vis .tv-new {
+    animation: tv-appear 350ms ease-out;
+  }
+  @keyframes tv-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (max-width: 720px) {
+    .token-vis {
+      width: 100%;
+      left: 0;
+      transform: none;
+      padding: 16px 0;
+    }
+    .token-vis .tv-pair {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .token-vis .tv-panel {
+      padding: 0;
+    }
+    .token-vis .tv-panel + .tv-panel {
+      border-left: 0;
+      border-top: 1px solid var(--tv-line);
+      padding: 20px 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .token-vis * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+<figure
+  class="token-vis"
+  id="token-attention"
+  aria-label="Self-attention and cross-attention return one output per query"
+>
+  <div class="tv-controls">
+    <button type="button" data-action="add-x">Add to X</button>
+    <button type="button" data-action="add-y">Add to Y</button>
+    <button type="button" data-action="reset">Reset</button>
+    <span class="tv-note"
+      >X supplies the queries. Y supplies only cross-attention's keys and values. Click a query to
+      follow its connections.</span
+    >
+  </div>
+  <div class="tv-pair">
+    <section class="tv-panel" data-kind="self">
+      <h4>Self-attention</h4>
+      <div class="tv-drawing"></div>
+      <div class="tv-summary" aria-live="polite"></div>
+    </section>
+    <section class="tv-panel" data-kind="cross">
+      <h4>Cross-attention</h4>
+      <div class="tv-drawing"></div>
+      <div class="tv-summary" aria-live="polite"></div>
+    </section>
+  </div>
+  <figcaption>
+    One output per query. Colors track token identities; lines show the available connections.
+  </figcaption>
+  <noscript
+    >Self-attention uses X for queries, keys, and values. Cross-attention uses X for queries and Y
+    for keys and values. Both produce as many output tokens as there are tokens in X.</noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="token-attention"
+  src="{{ '/_vis_code/transformer-bottleneck/attention.js' | relative_url }}"
+></script>

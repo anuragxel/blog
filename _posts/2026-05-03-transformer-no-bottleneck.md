@@ -17,12 +17,7 @@ I wanted a way to think through what we keep or give up when we swap out an arch
 
 ## Self-attention and cross-attention
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/self-vs-cross.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/self-vs-cross.png' | relative_url }}" width="640" height="500" loading="lazy" alt="Self-attention obtains Q, K, and V from X. Cross-attention obtains Q from X and K and V from Y. The output has N rows in both cases, matching the queries, even when Y has M rows.">
-  </a>
-  <figcaption>Self-attention and cross-attention both return one output per query, even when the keys and values come from a different sequence.</figcaption>
-</figure>
+{% include token-attention.html %}
 
 Let $X \in \mathbb{R}^{N \times d}$ be a set of $N$ tokens, each represented as a $d$-dimensional vector. **Self-attention** projects $X$ into queries, keys, and values via three learned matrices (or projection weights) $W_Q, W_K \in \mathbb{R}^{d \times d_k}$ and $W_V \in \mathbb{R}^{d \times d_v}$:
 
@@ -46,12 +41,7 @@ Each of the $N$ target tokens attends over all $M$ source tokens. Self-attention
 
 ## No bottleneck
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/transformer/token-bottleneck.png' | relative_url }}">
-    <img src="{{ '/assets/images/transformer/token-bottleneck.png' | relative_url }}" width="640" height="435" loading="lazy" alt="A transformer block keeps an N by d token matrix. A recurrent update combines the current token with a fixed-width previous state to produce another fixed-width state.">
-  </a>
-  <figcaption>A transformer keeps a representation for each token, while a recurrent model carries its history in a fixed-size state.</figcaption>
-</figure>
+{% include token-memory.html %}
 
 The biggest question is: why is almost any concept or modality so easy to convert into a transformer?
 
