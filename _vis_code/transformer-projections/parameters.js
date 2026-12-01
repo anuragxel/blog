@@ -5,7 +5,10 @@
   const root = document.getElementById('projection-parameters');
   if (!root) return;
   const { math } = window.ProjectionFigures;
-  const number = (n) => n.toLocaleString('en-US');
+  const number = (n) => {
+    const [scale, suffix] = n >= 1e9 ? [1e9, 'B'] : n >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
+    return `${Number((n / scale).toPrecision(3))}${suffix}`;
+  };
   root.querySelectorAll('[data-symbol]').forEach((el) => (el.innerHTML = math(el.dataset.symbol)));
   function render() {
     const layers = Number(root.querySelector('input').value),
@@ -26,7 +29,6 @@
         count = rows * cols;
       node.dataset.count = String(count);
       node.dataset.shape = JSON.stringify([rows, cols]);
-      node.querySelector('.pp-shape').textContent = `${number(rows)} × ${number(cols)}`;
       node.querySelector('.pp-count').textContent = number(count);
     });
     const layerTotal = 12 * d * d,
@@ -38,10 +40,9 @@
     root.querySelector('[data-layer-count]').textContent = layers;
     root.querySelector('[data-layers]').textContent = layers;
     root.querySelector('[data-stack] .pp-count').textContent = number(layers * layerTotal);
-    root.querySelector('[data-layer-total]').textContent =
-      `${number(layerTotal)} parameters per layer`;
-    root.querySelector('.pp-head-total').textContent = `${number(3 * d * dk)} parameters per head`;
-    root.querySelector('.pp-mlp-total').textContent = `${number(8 * d * d)} parameters in the MLP`;
+    root.querySelector('[data-layer-total]').textContent = `${number(layerTotal)} per layer`;
+    root.querySelector('.pp-head-total').textContent = `${number(3 * d * dk)} per head`;
+    root.querySelector('.pp-mlp-total').textContent = `${number(8 * d * d)} total`;
     root.querySelector('.pp-total').textContent = `Total: ${number(total)} parameters`;
   }
   root.addEventListener('input', render);

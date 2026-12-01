@@ -127,11 +127,8 @@
     ><button type="button" data-reset>Reset</button>
   </div>
   <figcaption>
-    Both sides produce the same keys, values and attention result. Without a cache, the old pairs
-    are computed again. With a cache, they are saved and reused, so only the new token's pair needs
-    computing. Orange rows are computed this step; green rows are reused. The new query still reads
-    all the pairs. In causal decoding, later tokens cannot change the earlier rows, which is what
-    makes this reuse possible.
+    The cache saves us from computing the old keys and values again. Green rows are already stored;
+    only the new orange row needs work. The query still reads all the rows and gets the same result.
   </figcaption>
   <noscript
     >At token 3, uncached decoding computes three key/value pairs. Cached decoding reuses two pairs

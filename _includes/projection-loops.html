@@ -91,10 +91,9 @@
     ><span class="pv-small pl-pass" aria-live="polite"></span>
   </div>
   <figcaption>
-    Click “Another pass” to send the output back through the same block. The token values change,
-    but their shape and the block's weights stay fixed. That's how another pass adds computation
-    without adding parameters. This is a small, untrained attention-and-MLP example; useful
-    refinement is something a real model has to learn.
+    Each click feeds the output back through the same block. More passes add computation while
+    reusing the same parameters. Whether the extra passes improve an answer depends on how the model
+    was trained.
   </figcaption>
   <noscript
     >The same attention and MLP weights can process the previous pass's output because input and
