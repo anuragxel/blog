@@ -1,4 +1,5 @@
 _site/
+_previews/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata

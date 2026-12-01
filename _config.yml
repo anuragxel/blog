@@ -32,6 +32,9 @@ timezone: America/New_York
 markdown: kramdown
 highlighter: rouge
 
+include:
+  - _vis_code
+
 kramdown:
   input: GFM
   syntax_highlighter: rouge

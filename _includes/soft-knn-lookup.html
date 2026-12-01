@@ -1,0 +1,231 @@
+<style>
+  .knn-vis {
+    --kv-bg: #fafaf9;
+    --kv-ink: #18181b;
+    --kv-muted: #52525b;
+    --kv-line: #dedee3;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1060px, calc(100vw - 40px));
+    max-width: none;
+    margin: 2rem 0;
+    padding: 20px;
+    font: 14px/1.5 var(--font-body);
+    color: var(--kv-ink);
+  }
+  .knn-vis * {
+    box-sizing: border-box;
+  }
+  .knn-vis .kv-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .knn-vis button {
+    font: 14px/1.4 var(--font-heading);
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid #bcbcc5;
+    border-radius: 4px;
+    color: var(--kv-ink);
+    cursor: pointer;
+  }
+  .knn-vis button[aria-pressed='true'] {
+    background: #eaf0fe;
+    color: #244ea8;
+    border-color: #2c5fd1;
+  }
+  .knn-vis button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .knn-vis button:focus-visible {
+    outline: 2px solid #2c5fd1;
+    outline-offset: 3px;
+  }
+  .knn-vis .kv-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    border-top: 1px solid var(--kv-line);
+    border-bottom: 1px solid var(--kv-line);
+    padding: 18px 0;
+  }
+  .knn-vis .kv-panel {
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .knn-vis .kv-panel + .kv-panel {
+    border-left: 1px solid var(--kv-line);
+  }
+  .post__content .knn-vis h4 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--kv-ink);
+  }
+  .knn-vis svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .knn-vis svg text {
+    font: 13px var(--font-body);
+    fill: var(--kv-muted);
+    pointer-events: none;
+  }
+  .knn-vis svg .kv-symbol {
+    font: 15px var(--font-mono);
+    fill: var(--item-color);
+  }
+  .knn-vis .kv-math {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    white-space: nowrap;
+    line-height: 1;
+    color: var(--item-color, var(--kv-muted));
+    pointer-events: none;
+  }
+  .knn-vis .kv-math .katex {
+    font-size: 1em;
+  }
+  .knn-vis .kv-path {
+    fill: none;
+    stroke: var(--item-color);
+    transition:
+      opacity 260ms,
+      stroke-width 350ms;
+    pointer-events: none;
+  }
+  .knn-vis .kv-pair-link {
+    fill: none;
+    stroke: var(--item-color);
+    stroke-width: 1.3;
+    stroke-dasharray: 3 3;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .knn-vis .kv-item {
+    cursor: pointer;
+    transition: opacity 250ms;
+  }
+  .knn-vis .kv-item circle,
+  .knn-vis .kv-item rect {
+    fill: var(--kv-bg);
+    stroke: var(--item-color);
+    stroke-width: 2;
+  }
+  .knn-vis .kv-item .kv-hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .knn-vis .kv-item.kv-active circle,
+  .knn-vis .kv-item.kv-active rect:not(.kv-hit) {
+    stroke-width: 3.5;
+  }
+  .knn-vis .kv-item:focus {
+    outline: none;
+  }
+  .knn-vis .kv-item:focus circle,
+  .knn-vis .kv-item:focus rect:not(.kv-hit) {
+    stroke: var(--kv-ink);
+    stroke-width: 3.5;
+  }
+  .knn-vis .kv-output-part {
+    transition:
+      y 350ms,
+      height 350ms,
+      opacity 250ms;
+  }
+  .knn-vis .kv-trace {
+    text-align: center;
+    min-height: 26px;
+    font: 13px/1.8 var(--font-mono);
+    color: var(--kv-muted);
+  }
+  .knn-vis .kv-trace span {
+    color: var(--trace-color);
+    white-space: nowrap;
+  }
+  .knn-vis .kv-bottom {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .post__content .knn-vis p {
+    margin: 0;
+  }
+  @media (max-width: 720px) {
+    .knn-vis {
+      width: 100%;
+      left: 0;
+      transform: none;
+      padding: 16px 0;
+    }
+    .knn-vis .kv-pair {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .knn-vis .kv-panel {
+      padding: 0;
+    }
+    .knn-vis .kv-panel + .kv-panel {
+      border-left: 0;
+      border-top: 1px solid var(--kv-line);
+      padding: 20px 0 0;
+    }
+    .knn-vis .kv-trace {
+      font-size: 11px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .knn-vis * {
+      transition: none !important;
+    }
+  }
+</style>
+<figure
+  class="knn-vis"
+  id="soft-knn-lookup"
+  aria-label="Compare a hard neighbor lookup with a soft attention lookup"
+>
+  <div class="kv-controls" role="group" aria-label="Choose a query">
+    <button type="button" data-query="0" aria-pressed="true">Query 1</button>
+    <button type="button" data-query="1" aria-pressed="false">Query 2</button>
+  </div>
+  <div class="kv-pair">
+    <section class="kv-panel" data-panel="classic">
+      <h4>Classical k-NN</h4>
+      <div class="kv-drawing"></div>
+    </section>
+    <section class="kv-panel" data-panel="attention">
+      <h4>Attention</h4>
+      <div class="kv-drawing"></div>
+    </section>
+  </div>
+  <div class="kv-bottom">
+    <button type="button" data-action="add">Add a reference</button>
+    <button type="button" data-action="reset">Reset</button>
+  </div>
+  <noscript
+    ><p>
+      k-NN selects neighbors and averages their labels. Attention assigns soft weights to keys and
+      averages their paired values.
+    </p></noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="soft-knn"
+  src="{{ '/_vis_code/soft-knn/lookup.js' | relative_url }}"
+></script>

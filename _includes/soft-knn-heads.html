@@ -1,0 +1,139 @@
+<style>
+  #soft-knn-heads .mh-axis {
+    stroke: #dedee3;
+    stroke-width: 1;
+  }
+  #soft-knn-heads .mh-guide {
+    stroke: #c9c9d1;
+    stroke-dasharray: 3 4;
+  }
+  #soft-knn-heads .mh-projection {
+    stroke: var(--item-color);
+    stroke-dasharray: 3 3;
+    stroke-width: 1.4;
+    fill: none;
+  }
+  #soft-knn-heads .mh-token {
+    cursor: pointer;
+  }
+  #soft-knn-heads .mh-token circle {
+    fill: var(--kv-bg);
+    stroke: var(--item-color);
+    stroke-width: 2;
+  }
+  #soft-knn-heads .mh-token:focus {
+    outline: none;
+  }
+  #soft-knn-heads .mh-token:focus circle,
+  #soft-knn-heads .mh-token[aria-pressed='true'] circle {
+    stroke-width: 4;
+  }
+  #soft-knn-heads .mh-arrow {
+    stroke: #18181b;
+    stroke-width: 2.5;
+  }
+  #soft-knn-heads .mh-handle {
+    cursor: grab;
+    touch-action: none;
+  }
+  #soft-knn-heads .mh-handle:active {
+    cursor: grabbing;
+  }
+  #soft-knn-heads .mh-handle:focus {
+    outline: none;
+  }
+  #soft-knn-heads .mh-handle:focus circle {
+    stroke: #2c5fd1;
+    stroke-width: 2;
+  }
+  #soft-knn-heads .mh-coefficient {
+    transition: width 180ms;
+  }
+  #soft-knn-heads .mh-direction .katex {
+    color: var(--kv-ink);
+    background: var(--kv-bg);
+  }
+  #soft-knn-heads .mh-help {
+    text-align: center;
+    font-size: 13px;
+    color: var(--kv-muted);
+  }
+  #soft-knn-heads .kv-concat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  #soft-knn-heads .kv-concat-values {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-left: 1px solid #71717a;
+    border-right: 1px solid #71717a;
+    padding: 4px 7px;
+  }
+  #soft-knn-heads .kv-band {
+    display: flex;
+    width: 90px;
+    height: 14px;
+  }
+  #soft-knn-heads .kv-band span {
+    transition:
+      width 350ms,
+      opacity 250ms;
+  }
+  #soft-knn-heads .kv-mix {
+    padding: 6px 12px;
+    border: 1px solid #bcbcc5;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+  }
+</style>
+<figure
+  class="knn-vis"
+  id="soft-knn-heads"
+  aria-label="Two learned matrices score the same fixed embedding points along different directions"
+>
+  <div class="kv-controls" role="group" aria-label="Choose a query for both heads">
+    <button type="button" data-query="0" aria-pressed="true">Query 1</button>
+    <button type="button" data-query="1" aria-pressed="false">Query 2</button>
+    <button type="button" data-action="reset">Reset directions</button>
+  </div>
+  <div class="kv-pair">
+    <section class="kv-panel" data-panel="head1">
+      <h4>Head 1 · M<sub>1</sub></h4>
+      <div class="kv-drawing"></div>
+      <div class="mh-help">Drag the arrow to change M<sub>1</sub>.</div>
+    </section>
+    <section class="kv-panel" data-panel="head2">
+      <h4>Head 2 · M<sub>2</sub></h4>
+      <div class="kv-drawing"></div>
+      <div class="mh-help">Drag the arrow to change M<sub>2</sub>.</div>
+    </section>
+  </div>
+  <div class="kv-concat">
+    <span>Concatenate</span>
+    <div class="kv-concat-values">
+      <span>o<sub>1</sub></span>
+      <div class="kv-band" data-band="head1"></div>
+      <span>o<sub>2</sub></span>
+      <div class="kv-band" data-band="head2"></div>
+    </div>
+    <span>then mix with</span><span class="kv-mix">W<sub>O</sub></span>
+  </div>
+  <noscript
+    ><p>
+      For a fixed query xᵢ, the matrix M of each head gives a scoring direction Mᵀxᵢ. Projecting the
+      same token embeddings onto different directions produces different scores and attention
+      coefficients.
+    </p></noscript
+  >
+</figure>
+<script
+  defer
+  data-visualization="soft-knn-heads"
+  src="{{ '/_vis_code/soft-knn/heads.js' | relative_url }}"
+></script>
