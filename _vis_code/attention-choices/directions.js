@@ -52,10 +52,6 @@
       });
       panel.querySelector('.cv-drawing').innerHTML =
         `<svg viewBox="0 0 420 255" role="img" aria-label="${shared ? 'Shared projections also force every reverse score' : 'Separate projections allow just the requested directions'}">${drawing}</svg>`;
-      const count = enabled.filter(Boolean).length;
-      panel.querySelector('.cv-summary').textContent = shared
-        ? `${count} reverse ${count === 1 ? 'score' : 'scores'} forced`
-        : `${count} directed ${count === 1 ? 'request' : 'requests'}`;
     });
     root
       .querySelectorAll('[data-link]')

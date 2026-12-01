@@ -37,8 +37,7 @@
   aria-label="Compare normalized and unnormalized mixtures of the same three values"
 >
   <div class="an-note">
-    Fixed values: A = 20, B = 40, C = 60. Both panels use the same scores and exponentiation; only
-    normalization differs.
+    The stored values are 20, 40 and 60. Move the scores and compare the two results.
   </div>
   <div class="an-scores">
     <label style="--item-color: #2c5fd1"
@@ -82,14 +81,14 @@
       <div class="cv-summary" aria-live="polite"></div>
     </section>
     <section class="cv-panel" data-kind="exp">
-      <h4>Exp only</h4>
+      <h4>Without normalization</h4>
       <div class="cv-drawing"></div>
       <div class="cv-summary" aria-live="polite"></div>
     </section>
   </div>
   <figcaption>
-    Positive weights summing to 1 keep the output between 20 and 60. The shaded interval is the set
-    of possible convex combinations.
+    A weighted average stays between 20 and 60. Without normalization, the result can go outside
+    that range.
   </figcaption>
   <noscript
     >With all scores zero, softmax averages the values to 40. Exponentiation alone gives each value

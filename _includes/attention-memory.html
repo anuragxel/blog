@@ -107,71 +107,76 @@
   }
   #associative-memory .am-layout {
     display: grid;
-    grid-template-columns: 180px minmax(300px, 1fr) 180px;
+    grid-template-columns: minmax(160px, 1fr) minmax(320px, 2fr) minmax(160px, 1fr);
     gap: 28px;
+    align-items: start;
     padding: 20px 0;
     border-top: 1px solid var(--cv-line);
     border-bottom: 1px solid var(--cv-line);
   }
-  #associative-memory .am-cue {
-    display: grid;
-    grid-template-columns: repeat(4, 32px);
-    gap: 3px;
-    width: max-content;
-  }
-  #associative-memory .am-cue button {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 1px;
-    border-color: #bcbcc5;
+  #associative-memory input {
+    font: 16px var(--font-body);
+    padding: 8px;
+    border: 1px solid #bcbcc5;
+    border-radius: 3px;
     background: white;
+    color: var(--cv-ink);
   }
-  #associative-memory .am-cue button[aria-pressed='true'] {
-    background: #18181b;
+  #associative-memory .am-query {
+    width: 100%;
   }
-  #associative-memory .am-entry {
-    display: grid;
-    grid-template-columns: 70px 20px 70px minmax(80px, 1fr);
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 18px;
+  #associative-memory .am-hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--cv-muted);
+  }
+  #associative-memory table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  #associative-memory th,
+  #associative-memory td {
+    padding: 8px;
+    text-align: left;
+    border: 0;
+  }
+  #associative-memory th {
+    font-weight: 500;
+    color: var(--cv-muted);
+  }
+  #associative-memory tr {
+    background: transparent;
   }
   #associative-memory .am-key {
-    padding: 5px;
-    border-color: var(--item-color);
+    border: 0;
+    padding: 0;
     color: var(--item-color);
+    font-size: 16px;
   }
-  #associative-memory .am-label {
-    display: block;
-    text-align: center;
-    color: var(--item-color);
-    margin-bottom: 5px;
-  }
-  #associative-memory .am-image {
-    border: 1px solid var(--cv-line);
-  }
-  #associative-memory .am-output {
-    width: 160px;
-    height: 160px;
-    border: 1px solid var(--cv-line);
+  #associative-memory .am-price {
+    width: 68px;
   }
   #associative-memory .am-weight {
-    font-size: 13px;
+    min-width: 85px;
     color: var(--item-color);
   }
   #associative-memory .am-rail {
-    height: 7px;
+    height: 5px;
     background: #eaeaec;
-    margin-top: 8px;
+    margin-top: 5px;
   }
   #associative-memory .am-fill {
     height: 100%;
     background: var(--item-color);
     transition: width 180ms;
   }
+  #associative-memory .am-output {
+    font: 32px var(--font-heading);
+  }
   #associative-memory .am-exact {
-    margin-top: 14px;
+    margin-top: 16px;
     font-size: 13px;
     color: var(--cv-muted);
   }
@@ -197,10 +202,6 @@
       grid-template-columns: 1fr;
       gap: 24px;
     }
-    #associative-memory .am-entry {
-      grid-template-columns: 65px 16px 65px minmax(70px, 1fr);
-      gap: 8px;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .choice-vis * {
@@ -212,39 +213,51 @@
 <figure
   class="choice-vis"
   id="associative-memory"
-  aria-label="Retrieve a stored value image from an editable pattern cue"
+  aria-label="Look up a price by matching an item name"
 >
-  <div class="cv-controls">
-    <button type="button" data-action="corrupt">Flip a cue pixel</button>
-    <button type="button" data-action="swap">Swap stored values</button>
-    <button type="button" data-action="reset">Reset</button>
-    <span class="cv-note"
-      >Click pixels to edit the cue; click a stored key to copy it. Swapping values leaves the keys
-      unchanged.</span
-    >
-  </div>
   <div class="am-layout">
     <section>
-      <h4>Query</h4>
-      <div class="am-cue" role="group" aria-label="Editable 4 by 4 query pattern"></div>
+      <h4><label for="memory-query">Query</label></h4>
+      <input
+        id="memory-query"
+        class="am-query"
+        type="text"
+        value="cofee"
+        maxlength="32"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="memory-hint"
+      />
+      <div class="am-hint" id="memory-hint">
+        Try “coffee”, “cofee” or “tea”. Here, names are matched by shared letters.
+      </div>
     </section>
     <section>
-      <h4>Stored key → value</h4>
-      <div class="am-memory"></div>
+      <h4>Stored prices</h4>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name (key)</th>
+            <th scope="col">Price (value)</th>
+            <th scope="col">Weight</th>
+          </tr>
+        </thead>
+        <tbody class="am-memory"></tbody>
+      </table>
     </section>
     <section>
-      <h4>Attention read</h4>
-      <div class="am-output"></div>
-      <div class="am-exact" aria-live="polite"></div>
+      <h4>Weighted price</h4>
+      <output class="am-output" aria-live="polite"></output>
+      <div class="am-exact"></div>
     </section>
   </div>
   <figcaption>
-    Toy memory: fixed binary keys and RGB image values. Dark cue pixels are +1; light pixels are −1.
-    Scaled dot products and softmax weight the returned images.
+    Match the names, then average the prices. Change a price: the answer changes, but the matching
+    weights stay the same.
   </figcaption>
   <noscript
-    >A slightly corrupted cue can still give most attention to a similar stored key. Its paired
-    value can be a completely different image.</noscript
+    >Tea costs $2, coffee $5 and juice $8. A close match to “coffee” puts most of the weight on
+    $5.</noscript
   >
 </figure>
 <script
