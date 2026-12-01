@@ -48,7 +48,7 @@
       role: 'group',
       'aria-label': `Head ${h + 1}: fixed keys, query direction, transformed scoring direction, and attention coefficients`,
     });
-    mathLabel(graph, 24, 5, 176, '\\text{Keys }K_j=x_j');
+    graph.append(element('text', { x: 112, y: 24, 'text-anchor': 'middle' }, 'Keys'));
     mathLabel(graph, 310, 5, 70, '\\alpha_{ij}', 16).classList.add('mh-alpha-label');
     graph.append(element('line', { x1: 18, y1: 145, x2: 217, y2: 145, class: 'mh-axis' }));
     graph.append(element('line', { x1: 112, y1: 44, x2: 112, y2: 248, class: 'mh-axis' }));

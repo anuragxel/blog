@@ -52,8 +52,14 @@
     pointer-events: none;
   }
   #soft-knn-heads .mh-query-note {
+    display: grid;
+    flex: 1 1 420px;
+    gap: 4px;
     font-size: 13px;
     color: var(--kv-muted);
+  }
+  #soft-knn-heads .kv-controls {
+    align-items: flex-start;
   }
   #soft-knn-heads .mh-handle {
     cursor: grab;
@@ -124,7 +130,23 @@
     <button type="button" data-query="0" aria-pressed="true">Query 1</button>
     <button type="button" data-query="1" aria-pressed="false">Query 2</button>
     <button type="button" data-action="reset">Reset directions</button>
-    <span class="mh-query-note">Query changes keep M<sub>1</sub> and M<sub>2</sub> fixed.</span>
+    <div class="mh-query-note">
+      <p>
+        <strong>Query changes keep M<sub>1</sub> and M<sub>2</sub> fixed.</strong>
+      </p>
+      <p>
+        Toy 2D example: the dots are unit-length embeddings, used directly as keys (identity key
+        projection). The keys stay fixed.
+      </p>
+      <p>
+        Each head rotates the query; both use the same fixed scale. Dragging changes the rotation.
+        Nothing is being trained here.
+      </p>
+      <p>
+        Gray arrow = query; dark arrow = transformed query; arc = rotation. Arrow lengths are
+        illustrative. Colored strip widths show attention weights.
+      </p>
+    </div>
   </div>
   <div class="kv-pair">
     <section class="kv-panel" data-panel="head1">
