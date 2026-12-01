@@ -2,7 +2,7 @@
   #attention-directions .ad-control {
     display: block;
     max-width: 430px;
-    margin-bottom: 22px;
+    margin: 18px 0 0;
     font-size: 14px;
   }
   #attention-directions .ad-control > span {
@@ -37,14 +37,8 @@
     margin-bottom: 6px;
     font-variant-numeric: tabular-nums;
   }
-  #attention-directions .ad-reason {
-    min-height: 60px;
-    margin-top: 20px;
-    font-size: 14px;
-    color: var(--cv-muted);
-  }
   #attention-directions .ad-equation {
-    margin-top: 8px;
+    margin-top: 20px;
     color: var(--cv-ink);
   }
   @media (max-width: 760px) {
@@ -59,45 +53,33 @@
   id="attention-directions"
   aria-label="Compare a triangle querying a circle with a circle querying a triangle"
 >
-  <p class="cv-intro">
-    A triangle token looks for a circle token. Must the circle match the triangle just as strongly?
-  </p>
+  <div class="cv-pair">
+    <section class="cv-panel" data-kind="separate">
+      <h4>Separate Q and K</h4>
+      <div class="ad-headings">
+        <span>Query from</span><span>Key from</span><span>Match score</span>
+      </div>
+      <div class="ad-matches"></div>
+      <div class="ad-equation"></div>
+    </section>
+    <section class="cv-panel" data-kind="shared">
+      <h4>Shared Q and K</h4>
+      <div class="ad-headings">
+        <span>Query from</span><span>Key from</span><span>Match score</span>
+      </div>
+      <div class="ad-matches"></div>
+      <div class="ad-equation"></div>
+    </section>
+  </div>
   <label class="ad-control" for="direction-score">
     <span>Triangle querying circle: match score <output data-forward-score>1.5</output></span>
     <input id="direction-score" type="range" min="0" max="2" step="0.1" value="1.5" />
-    <span class="cv-note">Higher score means a stronger match, before softmax.</span>
   </label>
-  <div class="cv-pair">
-    <section class="cv-panel" data-kind="separate">
-      <h4>Separate Q and K: no</h4>
-      <div class="cv-note">The reverse match can stay weak.</div>
-      <div class="ad-headings">
-        <span>Query from</span><span>Key from</span><span>Match score</span>
-      </div>
-      <div class="ad-matches"></div>
-      <div class="ad-reason">
-        Each token can have different query and key vectors. Reversing the lookup compares a different
-        pair of vectors.
-        <div class="ad-equation"></div>
-      </div>
-    </section>
-    <section class="cv-panel" data-kind="shared">
-      <h4>Shared Q and K: yes</h4>
-      <div class="cv-note">Both directions must have the same score.</div>
-      <div class="ad-headings">
-        <span>Query from</span><span>Key from</span><span>Match score</span>
-      </div>
-      <div class="ad-matches"></div>
-      <div class="ad-reason">
-        Each token uses the same vector for Q and K. Reversing the lookup just reverses the same dot
-        product.
-        <div class="ad-equation"></div>
-      </div>
-    </section>
-  </div>
   <figcaption>
-    This constraint is on match scores. The final attention weights can still differ because softmax
-    normalizes each query's row separately.
+    With separate Q and K, a good match in one direction doesn't have to be a good match in reverse.
+    Sharing them forces the two scores to be equal: it's the same dot product either way. Move the
+    slider to see the difference. These are the scores before softmax, not the final attention
+    weights.
   </figcaption>
   <noscript
     >Separate query/key projections allow a triangle-to-circle score of 1.5 and a circle-to-triangle

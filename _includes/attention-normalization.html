@@ -55,10 +55,6 @@
   id="attention-normalization"
   aria-label="See why dividing by the total weight makes an average"
 >
-  <p class="cv-intro">
-    Use numbers as the stored values here: 20, 40 and 60. The sliders set their positive weights
-    after exponentiation. Softmax then divides by the total weight.
-  </p>
   <div class="an-weights">
     <label style="--item-color: #2c5fd1"
       ><span
@@ -116,8 +112,11 @@
     </section>
   </div>
   <figcaption>
-    The shaded interval runs from the smallest stored value to the largest. Dividing by the total
-    weight keeps the result inside it.
+    We're combining three values: 20, 40 and 60. The sliders change how much each one contributes.
+    On the left, dividing by the total weight gives an average, so the answer stays between 20 and
+    60. On the right, we just add the contributions, and the answer can go outside that range. This
+    is the division step in softmax; the sliders start with the positive weights after
+    exponentiation.
   </figcaption>
   <noscript
     >With weights of 1 each, the weighted sum is 20 + 40 + 60 = 120. Dividing by the total weight,

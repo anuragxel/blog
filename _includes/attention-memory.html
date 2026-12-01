@@ -40,9 +40,6 @@
     accent-color: #2c5fd1;
     cursor: pointer;
   }
-  .choice-vis .cv-intro {
-    margin: 0 0 18px;
-  }
   .choice-vis .cv-note {
     font-size: 14px;
     color: var(--cv-muted);
@@ -110,78 +107,42 @@
     font-style: italic;
     color: var(--cv-muted);
   }
-  #associative-memory .am-layout {
-    display: grid;
-    grid-template-columns: 1fr 1.65fr 1fr;
-    gap: 28px;
-    padding: 20px 0;
-    border-top: 1px solid var(--cv-line);
-    border-bottom: 1px solid var(--cv-line);
+  #associative-memory .am-readout {
+    text-align: center;
+    margin-top: 8px;
+  }
+  #associative-memory .am-readout output {
+    font: 26px var(--font-heading);
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  #associative-memory .am-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px 40px;
+    margin-top: 20px;
   }
   #associative-memory .am-choices {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
   }
-  #associative-memory .am-query {
-    width: 112px;
-    height: 112px;
-    margin: 18px auto;
+  #associative-memory .am-choices > span {
+    margin-right: 6px;
+    font-size: 14px;
   }
-  #associative-memory .am-blur-label {
+  #associative-memory .am-focus {
+    display: block;
+    flex: 1 1 280px;
+    max-width: 380px;
+    font-size: 14px;
+  }
+  #associative-memory .am-focus span {
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
-  }
-  #associative-memory table {
-    width: 100%;
-    margin: 0;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-  #associative-memory th,
-  #associative-memory td {
-    border: 0;
-    padding: 9px 5px;
-    text-align: left;
-  }
-  #associative-memory th {
-    font-weight: 500;
+    font-size: 13px;
     color: var(--cv-muted);
-  }
-  #associative-memory tr {
-    background: transparent;
-  }
-  #associative-memory .am-key {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  #associative-memory .am-value {
-    white-space: nowrap;
-  }
-  #associative-memory .am-value .cv-swatch {
-    width: 24px;
-    height: 24px;
-    margin-right: 5px;
-  }
-  #associative-memory .am-weight {
-    min-width: 90px;
-  }
-  #associative-memory .am-percent {
-    display: block;
-    margin-bottom: 5px;
-    font-variant-numeric: tabular-nums;
-  }
-  #associative-memory .am-output {
-    width: 112px;
-    height: 112px;
-    margin: 20px 0 14px;
-    border-radius: 6px;
-    transition: background-color 180ms;
-  }
-  #associative-memory .am-result-note {
-    margin-bottom: 18px;
   }
   @media (max-width: 760px) {
     .choice-vis {
@@ -190,8 +151,7 @@
       transform: none;
       padding: 16px 0;
     }
-    .choice-vis .cv-pair,
-    #associative-memory .am-layout {
+    .choice-vis .cv-pair {
       grid-template-columns: 1fr;
       gap: 24px;
     }
@@ -199,13 +159,6 @@
       border-left: 0;
       border-top: 1px solid var(--cv-line);
       padding: 20px 0 0;
-    }
-    #associative-memory .am-output {
-      margin-left: auto;
-      margin-right: auto;
-    }
-    #associative-memory .am-result {
-      text-align: center;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -217,53 +170,42 @@
 <figure
   class="choice-vis"
   id="associative-memory"
-  aria-label="Retrieve a stored color by matching a shape"
+  aria-label="Compare a single-block memory lookup with a soft attention read"
 >
-  <p class="cv-intro">
-    Each shape has a color stored beside it. Look up a shape to retrieve its color.
-  </p>
-  <div class="am-layout">
-    <section>
-      <h4>Query: shape to look for</h4>
-      <div class="am-choices" role="group" aria-label="Query shape">
-        <button type="button" data-query="0" aria-pressed="true">Triangle</button>
-        <button type="button" data-query="1" aria-pressed="false">Circle</button>
-        <button type="button" data-query="2" aria-pressed="false">Square</button>
-      </div>
-      <div class="am-query"></div>
-      <label class="am-blur-label" for="memory-blur"
-        >Blur query <output id="memory-blur-value">Clear</output></label
-      >
-      <input id="memory-blur" type="range" min="0" max="8" step="0.2" value="0" />
+  <div class="cv-pair">
+    <section class="cv-panel" data-memory="hard">
+      <h4>Associative memory</h4>
+      <div class="am-drawing"></div>
+      <div class="am-readout">Read value <output aria-live="polite"></output></div>
     </section>
-    <section>
-      <h4>Stored keys and values</h4>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Key: shape</th>
-            <th scope="col">Value: color</th>
-            <th scope="col">Attention weight</th>
-          </tr>
-        </thead>
-        <tbody class="am-memory"></tbody>
-      </table>
-      <div class="cv-note">A closer shape match gets more weight.</div>
-    </section>
-    <section class="am-result">
-      <h4>Retrieved color</h4>
-      <div class="am-output" role="img"></div>
-      <div class="am-result-note cv-note" aria-live="polite"></div>
-      <button type="button" class="am-swap">Swap stored colors</button>
+    <section class="cv-panel" data-memory="soft">
+      <h4>Transformer attention</h4>
+      <div class="am-drawing"></div>
+      <div class="am-readout">Read value <output aria-live="polite"></output></div>
     </section>
   </div>
+  <div class="am-controls">
+    <div class="am-choices" role="group" aria-label="Query">
+      <span>Query</span>
+      <button type="button" data-query="0" aria-pressed="true">Key 1</button>
+      <button type="button" data-query="1" aria-pressed="false">Key 2</button>
+      <button type="button" data-query="2" aria-pressed="false">Key 3</button>
+    </div>
+    <label class="am-focus" for="memory-focus"
+      >Attention concentration
+      <input id="memory-focus" type="range" min="0" max="8" step="0.1" value="2.5" />
+      <span><span>All blocks equally</span><span>Mostly one block</span></span>
+    </label>
+  </div>
   <figcaption>
-    Match the shapes; mix the colors using those weights. Swap the colors: the result changes, but
-    the matches stay the same.
+    Each block stores a key and a value. On the left, the query picks out one key and returns its
+    value. On the right, the same query produces attention weights over all the keys, and the read
+    is a weighted average of their values. Turn up the concentration to make that soft read approach a
+    single-block lookup.
   </figcaption>
   <noscript
-    >A triangle key stores blue, a circle key stores orange, and a square key stores green. Matching
-    the triangle retrieves mostly blue.</noscript
+    >Looking up key 1 returns its stored value, 20. A soft read uses attention weights to average
+    the stored values 20, 40 and 60.</noscript
   >
 </figure>
 <script
