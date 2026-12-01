@@ -128,14 +128,12 @@
         'data-item': p.id,
         tabindex: 0,
         role: 'button',
-        'aria-label': `Trace ${p.name} through this lookup`,
+        'aria-label': `Trace ${classic ? 'reference x' : 'key K'}_${p.name} through this lookup`,
         style: `--item-color:${p.color}`,
       });
       item.append(svg('rect', { x: 122, y: y - 22, width: 158, height: 44, class: 'kv-hit' }));
       item.append(svg('circle', { cx: 145, cy: y, r: 9 }));
-      item.append(
-        svg('text', { x: 145, y: y - 16, 'text-anchor': 'middle', class: 'kv-symbol' }, p.name),
-      );
+      mathLabel(item, 124, y - 40, 42, `${classic ? 'x' : 'K'}_${p.name}`, 14);
       const coefficient = mathLabel(item, 157, y - 29, 68, '', 11);
       coefficient.classList.add('kv-coefficient');
       item.append(svg('rect', { x: 226, y: y - 15, width: 48, height: 30, rx: 3 }));
@@ -191,7 +189,7 @@
         panel.detail.style.setProperty('--trace-color', point.color);
         const label = panel.classic ? 'y' : 'v',
           weight = panel.classic ? 'w' : '\\alpha';
-        panel.detail.innerHTML = `<span>${panel.classic ? 'reference' : 'key'} ${point.name}</span> → <span>${mathHTML(`${label}_${point.name}`)}</span>, weighted by ${mathHTML(`${weight}_{i${point.name}}`)}`;
+        panel.detail.innerHTML = `<span>${mathHTML(`${panel.classic ? 'x' : 'K'}_${point.name}`)}</span> → <span>${mathHTML(`${label}_${point.name}`)}</span>, weighted by ${mathHTML(`${weight}_{i${point.name}}`)}`;
       }
     });
     root

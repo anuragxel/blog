@@ -32,6 +32,29 @@
     stroke: #18181b;
     stroke-width: 2.5;
   }
+  #soft-knn-heads .mh-query-arrow {
+    stroke: #92929d;
+    stroke-width: 2.5;
+    pointer-events: none;
+  }
+  #soft-knn-heads .mh-query-tip {
+    fill: #92929d;
+    pointer-events: none;
+  }
+  #soft-knn-heads .mh-query-label .katex {
+    color: #71717a;
+    background: var(--kv-bg);
+  }
+  #soft-knn-heads .mh-rotation-arc {
+    fill: none;
+    stroke: #71717a;
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  #soft-knn-heads .mh-query-note {
+    font-size: 13px;
+    color: var(--kv-muted);
+  }
   #soft-knn-heads .mh-handle {
     cursor: grab;
     touch-action: none;
@@ -101,17 +124,18 @@
     <button type="button" data-query="0" aria-pressed="true">Query 1</button>
     <button type="button" data-query="1" aria-pressed="false">Query 2</button>
     <button type="button" data-action="reset">Reset directions</button>
+    <span class="mh-query-note">Query changes keep M<sub>1</sub> and M<sub>2</sub> fixed.</span>
   </div>
   <div class="kv-pair">
     <section class="kv-panel" data-panel="head1">
       <h4>Head 1 · M<sub>1</sub></h4>
       <div class="kv-drawing"></div>
-      <div class="mh-help">Drag the arrow to change M<sub>1</sub>.</div>
+      <div class="mh-help">Drag the dark arrow to change M<sub>1</sub>.</div>
     </section>
     <section class="kv-panel" data-panel="head2">
       <h4>Head 2 · M<sub>2</sub></h4>
       <div class="kv-drawing"></div>
-      <div class="mh-help">Drag the arrow to change M<sub>2</sub>.</div>
+      <div class="mh-help">Drag the dark arrow to change M<sub>2</sub>.</div>
     </section>
   </div>
   <div class="kv-concat">

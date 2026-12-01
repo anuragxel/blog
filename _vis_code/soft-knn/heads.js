@@ -1,6 +1,8 @@
 /* Two-dimensional example, not a training simulation.
- * M_h^T = R(theta_h) / .22, so x_i^T M_h x_j = (M_h^T x_i)^T x_j.
+ * W_K = I and M_h^T = R(theta_h) / .22, so K_j = x_j and
+ * x_i^T M_h x_j = (M_h^T x_i)^T K_j.
  * Moving an arrow changes M_h, not the token embeddings. Query changes preserve M_h.
+ * Arrow lengths are schematic; their directions determine the displayed scores.
  * Output colors encode source coefficients, not numerical value vectors.
  */
 (() => {
@@ -17,7 +19,9 @@
     y: Math.sin((a * Math.PI) / 180),
   }));
   const queries = [10, 120].map((a) => (a * Math.PI) / 180);
-  const state = { query: 0, rotation: [0, Math.PI / 2], trace: null };
+  const state = { query: 0, queryAngle: queries[0], rotation: [0, Math.PI / 2], trace: null };
+  let queryFrame = null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const center = { x: 112, y: 145 },
     radius = 78,
     arrowLength = 98;
@@ -42,18 +46,24 @@
     const graph = element('svg', {
       viewBox: '0 0 420 292',
       role: 'group',
-      'aria-label': `Head ${h + 1}: fixed token embeddings, scoring direction, and attention coefficients`,
+      'aria-label': `Head ${h + 1}: fixed keys, query direction, transformed scoring direction, and attention coefficients`,
     });
-    mathLabel(graph, 40, 5, 144, '\\text{Embedding }x_j');
+    mathLabel(graph, 24, 5, 176, '\\text{Keys }K_j=x_j');
     mathLabel(graph, 310, 5, 70, '\\alpha_{ij}', 16).classList.add('mh-alpha-label');
     graph.append(element('line', { x1: 18, y1: 145, x2: 217, y2: 145, class: 'mh-axis' }));
     graph.append(element('line', { x1: 112, y1: 44, x2: 112, y2: 248, class: 'mh-axis' }));
     mathLabel(graph, 210, 147, 28, 'd_1');
-    mathLabel(graph, 86, 27, 28, 'd_2');
+    mathLabel(graph, 72, 27, 28, 'd_2');
     const guide = element('line', { class: 'mh-guide' }),
       projections = element('g');
     graph.append(guide, projections);
     const arrow = element('line', { x1: center.x, y1: center.y, class: 'mh-arrow' });
+    const queryArrow = element('line', { x1: center.x, y1: center.y, class: 'mh-query-arrow' });
+    const queryTip = element('path', {
+      d: 'M 0 0 L -9 -4 L -9 4 Z',
+      class: 'mh-query-tip',
+    });
+    const rotationArc = element('path', { class: 'mh-rotation-arc' });
     const handle = element('g', {
       class: 'mh-handle',
       tabindex: 0,
@@ -66,7 +76,9 @@
     handle.append(
       element('path', { d: 'M 0 0 L -12 -5 L -12 5 Z', fill: '#18181b', 'pointer-events': 'none' }),
     );
-    graph.append(arrow, handle);
+    graph.append(rotationArc, arrow, queryArrow, queryTip, handle);
+    const queryLabel = mathLabel(graph, 0, 0, 34, 'x_i', 14);
+    queryLabel.classList.add('mh-query-label');
     const direction = mathLabel(graph, 0, 0, 100, `M_${h + 1}^{T}x_i`, 14);
     direction.classList.add('mh-direction');
     graph.append(element('text', { x: 251, y: 140, 'text-anchor': 'middle' }, 'softmax'));
@@ -94,23 +106,15 @@
         'data-item': j,
         tabindex: 0,
         role: 'button',
-        'aria-label': `Highlight token ${p.name}`,
+        'aria-label': `Highlight key K_${p.name}`,
         style: `--item-color:${p.color}`,
       });
       token.append(element('circle', { cx: x, cy: y, r: 8 }));
-      token.append(
-        element(
-          'text',
-          { x: x + 15 * p.x, y: y - 15 * p.y + 4, 'text-anchor': 'middle', class: 'kv-symbol' },
-          p.name,
-        ),
-      );
+      mathLabel(token, x + 19 * p.x - 19, y - 19 * p.y - 15, 38, `K_${p.name}`, 14);
       graph.append(token);
       const row = element('g', { 'data-row': j, style: `--item-color:${p.color}` });
       const rowY = 74 + j * 51;
-      row.append(
-        element('text', { x: 284, y: rowY + 5, 'text-anchor': 'end', class: 'kv-symbol' }, p.name),
-      );
+      mathLabel(row, 258, rowY - 15, 32, `K_${p.name}`, 14);
       row.append(
         element('rect', { x: 292, y: rowY - 7, width: 74, height: 14, rx: 2, fill: '#eaeaec' }),
       );
@@ -145,12 +149,13 @@
       const dx = point.x - center.x,
         dy = center.y - point.y;
       if (Math.hypot(dx, dy) < 12) return;
-      state.rotation[h] = Math.atan2(dy, dx) - queries[state.query];
+      state.rotation[h] = Math.atan2(dy, dx) - state.queryAngle;
       render();
     }
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
+      finishQueryChange();
       pointer = event.pointerId;
       handle.focus();
       handle.setPointerCapture(pointer);
@@ -171,19 +176,77 @@
     handle.addEventListener('keydown', (event) => {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(event.key)) return;
       event.preventDefault();
+      finishQueryChange();
       if (event.key === 'Home') state.rotation[h] = (h * Math.PI) / 2;
       else
         state.rotation[h] +=
           ((['ArrowLeft', 'ArrowUp'].includes(event.key) ? 1 : -1) * Math.PI) / 36;
       render();
     });
-    return { h, guide, arrow, handle, direction, items };
+    return {
+      h,
+      guide,
+      arrow,
+      queryArrow,
+      queryTip,
+      queryLabel,
+      rotationArc,
+      handle,
+      direction,
+      items,
+    };
   });
+  function finishQueryChange() {
+    cancelAnimationFrame(queryFrame);
+    state.queryAngle = queries[state.query];
+  }
+  function changeQuery(index) {
+    cancelAnimationFrame(queryFrame);
+    state.query = index;
+    state.trace = null;
+    if (reducedMotion.matches) {
+      state.queryAngle = queries[index];
+      render();
+      return;
+    }
+    const from = state.queryAngle;
+    const delta = Math.atan2(Math.sin(queries[index] - from), Math.cos(queries[index] - from));
+    const start = performance.now();
+    function animate(now) {
+      const t = Math.min(1, (now - start) / 350);
+      state.queryAngle = from + delta * t * t * (3 - 2 * t);
+      render();
+      if (t < 1) queryFrame = requestAnimationFrame(animate);
+    }
+    queryFrame = requestAnimationFrame(animate);
+  }
   function render() {
     heads.forEach((head) => {
-      const angle = queries[state.query] + state.rotation[head.h];
+      const queryAngle = state.queryAngle;
+      const qx = Math.cos(queryAngle),
+        qy = Math.sin(queryAngle);
+      const angle = queryAngle + state.rotation[head.h];
       const dx = Math.cos(angle),
         dy = Math.sin(angle);
+      head.queryArrow.setAttribute('x2', center.x + 56 * qx);
+      head.queryArrow.setAttribute('y2', center.y - 56 * qy);
+      head.queryTip.setAttribute(
+        'transform',
+        `translate(${center.x + 56 * qx} ${center.y - 56 * qy}) rotate(${(-queryAngle * 180) / Math.PI})`,
+      );
+      head.queryLabel.setAttribute('x', center.x + 38 * qx + 15 * qy - 17);
+      head.queryLabel.setAttribute('y', center.y - 38 * qy + 15 * qx - 15);
+      const rotation = Math.atan2(
+        Math.sin(state.rotation[head.h]),
+        Math.cos(state.rotation[head.h]),
+      );
+      head.rotationArc.dataset.rotation = String(rotation);
+      head.rotationArc.setAttribute(
+        'd',
+        Math.abs(rotation) < 0.001
+          ? ''
+          : `M ${center.x + 28 * qx} ${center.y - 28 * qy} A 28 28 0 0 ${rotation < 0 ? 1 : 0} ${center.x + 28 * dx} ${center.y - 28 * dy}`,
+      );
       const scores = points.map((p) => (dx * p.x + dy * p.y) / (0.22 * Math.sqrt(2)));
       const max = Math.max(...scores),
         exp = scores.map((s) => Math.exp(s - max)),
@@ -239,13 +302,14 @@
       token = event.target.closest('[data-item]'),
       reset = event.target.closest('[data-action="reset"]');
     if (query) {
-      state.query = Number(query.dataset.query);
-      state.trace = null;
+      changeQuery(Number(query.dataset.query));
+      return;
     } else if (token) {
       const j = Number(token.dataset.item);
       state.trace = state.trace === j ? null : j;
     } else if (reset) {
       state.query = 0;
+      finishQueryChange();
       state.rotation = [0, Math.PI / 2];
       state.trace = null;
     } else return;
