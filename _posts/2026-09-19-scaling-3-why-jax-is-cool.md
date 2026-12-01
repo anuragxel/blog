@@ -187,7 +187,7 @@ def dp_grads(params, x, target):
 
 ## Style choices
 
-The rest of this post is about legibility, i.e., my style guide for writing JAX code that's easy to read. It all comes from one idea: **name the axes**.
+The rest of this post is about legibility, i.e., my style guide for writing tensor code that's easy to read. It all comes from one idea: **name the axes**.
 
 ### jaxtyping: shapes, names and types in signatures
 
