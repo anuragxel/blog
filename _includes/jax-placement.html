@@ -1,0 +1,80 @@
+<link rel="stylesheet" href="{{ '/_vis_code/jax-placement/style.css' | relative_url }}" />
+<figure
+  class="jax-placement"
+  id="jax-placement"
+  aria-label="All MLP inputs and weights on every device, with selectable parallel layouts"
+>
+  <div class="jp-controls">
+    <div class="jp-choices" role="group" aria-label="Device layout">
+      <button type="button" data-layout="none" aria-pressed="true">No sharding</button>
+      <button type="button" data-layout="dp">DP</button>
+      <button type="button" data-layout="fsdp">DP + FSDP</button>
+      <button type="button" data-layout="tp">DP + TP</button>
+    </div>
+    <div class="jp-mesh" aria-label="Mesh shape">
+      <span>replica<strong data-mesh-axis="0">1</strong></span
+      ><span>fsdp<strong data-mesh-axis="1">1</strong></span
+      ><span>tensor<strong data-mesh-axis="2">1</strong></span>
+    </div>
+  </div>
+  <div class="jp-mlp" aria-label="x times w_up, then GeLU, gives h; h times w_down gives y">
+    <div class="jp-global-array">
+      <code>x</code>
+      <div class="jp-global-slot"><div class="jp-matrix" data-source-array="x"></div></div>
+      <span class="jp-small">8 × 4</span>
+    </div>
+    <span class="jp-operator">×</span>
+    <div class="jp-global-array">
+      <code>w_up</code>
+      <div class="jp-global-slot"><div class="jp-matrix" data-source-array="w_up"></div></div>
+      <span class="jp-small">4 × 6</span>
+    </div>
+    <span class="jp-operator jp-gelu"><small>GeLU</small>→</span>
+    <div class="jp-global-array">
+      <code>h</code>
+      <div class="jp-global-slot">
+        <div class="jp-matrix jp-neutral" style="--rows: 8; --cols: 6"></div>
+      </div>
+      <span class="jp-small">8 × 6</span>
+    </div>
+    <span class="jp-operator">×</span>
+    <div class="jp-global-array">
+      <code>w_down</code>
+      <div class="jp-global-slot"><div class="jp-matrix" data-source-array="w_down"></div></div>
+      <span class="jp-small">6 × 4</span>
+    </div>
+    <span class="jp-operator">→</span>
+    <div class="jp-global-array">
+      <code>y</code>
+      <div class="jp-global-slot">
+        <div class="jp-matrix jp-neutral" style="--rows: 8; --cols: 4"></div>
+      </div>
+      <span class="jp-small">8 × 4</span>
+    </div>
+  </div>
+  <div class="jp-hosts">
+    <section class="jp-host">
+      <h4>Host 0</h4>
+      <div data-host="0"></div>
+    </section>
+    <section class="jp-host">
+      <h4>Host 1</h4>
+      <div data-host="1"></div>
+    </section>
+  </div>
+  <div class="jp-trace" data-trace aria-live="polite"></div>
+  <div class="jp-specs">
+    <code>x: P(("replica", "fsdp"), None)</code><code>w_up: P("fsdp", "tensor")</code
+    ><code>w_down: P("tensor", "fsdp")</code>
+  </div>
+  <figcaption>
+    <span data-caption></span> Click any colored slice to find its copies. Colored cells show what
+    each device stores.
+  </figcaption>
+  <noscript
+    >With no sharding, one device holds all arrays. DP splits the batch and copies all weights. DP +
+    FSDP also splits the weight matrices between devices on each host. DP + TP shares each host's
+    batch between its devices and divides the hidden neurons.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/jax-placement/script.js' | relative_url }}"></script>
