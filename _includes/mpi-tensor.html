@@ -1,0 +1,96 @@
+<figure
+  class="mpi-vis"
+  id="mpi-tensor"
+  aria-label="Two devices contribute to the same output in tensor parallelism"
+>
+  <div class="mt-input">
+    <span data-mpi-tex="X"></span><span class="mpi-note">Same input on both devices</span>
+  </div>
+  <div class="mt-branches" aria-hidden="true"></div>
+  <div class="mt-devices">
+    <section style="--mc: #2c5fd1; --mp: #eaf0fe">
+      <h4>Device 0</h4>
+      <div class="mt-weights">
+        <div>
+          <div class="mt-weight mt-columns">
+            <span data-mpi-tex="A_0"></span><span class="mt-away"></span>
+          </div>
+          <span class="mpi-note">Half the columns of <i>A</i></span>
+        </div>
+        <span class="mt-arrow"><small>GeLU</small>→</span>
+        <div>
+          <div class="mt-weight mt-rows">
+            <span data-mpi-tex="B_0"></span><span class="mt-away"></span>
+          </div>
+          <span class="mpi-note">Matching rows of <i>B</i></span>
+        </div>
+      </div>
+      <div class="mt-partial">
+        <span data-mpi-tex="Y_0"></span>
+        <div class="mt-track"><span data-partial-bar="0"></span></div>
+        <strong data-partial="0"></strong>
+      </div>
+    </section>
+    <section style="--mc: #b15b22; --mp: #fff0e6">
+      <h4>Device 1</h4>
+      <div class="mt-weights">
+        <div>
+          <div class="mt-weight mt-columns">
+            <span class="mt-away"></span><span data-mpi-tex="A_1"></span>
+          </div>
+          <span class="mpi-note">Other half of <i>A</i></span>
+        </div>
+        <span class="mt-arrow"><small>GeLU</small>→</span>
+        <div>
+          <div class="mt-weight mt-rows">
+            <span class="mt-away"></span><span data-mpi-tex="B_1"></span>
+          </div>
+          <span class="mpi-note">Matching rows of <i>B</i></span>
+        </div>
+      </div>
+      <div class="mt-partial">
+        <span data-mpi-tex="Y_1"></span>
+        <div class="mt-track"><span data-partial-bar="1"></span></div>
+        <strong data-partial="1"></strong>
+      </div>
+    </section>
+  </div>
+  <div class="mt-branches mt-merge" aria-hidden="true"></div>
+  <div class="mt-reduce">
+    <strong>All-reduce: add the contributions</strong>
+    <div data-sum aria-live="polite"></div>
+  </div>
+  <div class="mt-copies">
+    <div>
+      <span class="mpi-note"><span data-mpi-tex="Y"></span> on device 0</span>
+      <div class="mt-track" data-result></div>
+    </div>
+    <div>
+      <span class="mpi-note"><span data-mpi-tex="Y"></span> on device 1</span>
+      <div class="mt-track" data-result></div>
+    </div>
+  </div>
+  <div class="mpi-controls">
+    <label class="mpi-slider"
+      >Change the input <span data-mpi-tex="X"></span
+      ><input
+        type="range"
+        min="0"
+        max="3"
+        step="0.5"
+        value="1"
+        aria-label="Change the input X"
+        data-input
+    /></label>
+  </div>
+  <figcaption>
+    Both devices read the same input, but each uses only its own slice of the weights. Their
+    contributions add up to the output, which both devices receive. Move the slider to change the
+    input. We’re following just one output entry here.
+  </figcaption>
+  <noscript
+    >Each device uses different columns of A and the matching rows of B. All-reduce adds their
+    partial outputs and gives the result to both devices.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/tensor.js' | relative_url }}"></script>

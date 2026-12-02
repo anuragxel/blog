@@ -1,0 +1,44 @@
+<figure
+  class="mpi-vis"
+  id="mpi-pipeline"
+  aria-label="Compare GPipe and 1F1B pipeline schedules and saved activations"
+>
+  <div class="mpi-legend">
+    <span class="ml-forward">F: forward</span><span class="ml-backward">B: backward</span
+    ><span>Gray: idle</span><span data-following></span>
+  </div>
+  <div data-schedules></div>
+  <div class="mpi-controls">
+    <button type="button" data-next>Next slot</button><button type="button" data-play>Play</button
+    ><label
+      >Microbatches
+      <select aria-label="Number of pipeline microbatches" data-microbatches>
+        <option>1</option>
+        <option>2</option>
+        <option selected>4</option>
+        <option>8</option>
+      </select></label
+    ><label class="mpi-slider"
+      >Time slot <output data-clock></output
+      ><input
+        type="range"
+        min="0"
+        max="12"
+        step="1"
+        value="0"
+        data-time
+        aria-label="Pipeline time slot"
+    /></label>
+  </div>
+  <figcaption>
+    Move through time. Forward saves activations; backward releases them. 1F1B starts releasing them
+    sooner. Click a number to follow one microbatch, or add more microbatches to reduce the idle
+    time. Each slot takes the same time in this example.
+  </figcaption>
+  <noscript
+    >With three stages and four microbatches, both schedules take 12 slots. GPipe saves up to four
+    microbatches' activations on each device; 1F1B saves at most three, two, and one on devices 0,
+    1, and 2.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/pipeline.js' | relative_url }}"></script>

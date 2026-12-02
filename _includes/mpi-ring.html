@@ -1,0 +1,29 @@
+<figure
+  class="mpi-vis"
+  id="mpi-ring"
+  aria-label="Step through reduce-scatter and all-gather around a ring of four devices"
+>
+  <div class="mr-follow" role="group" aria-label="Choose a chunk to follow">
+    <span class="mpi-note">Follow chunk</span>
+    <button type="button" data-follow-chunk="0" aria-pressed="true">0</button>
+    <button type="button" data-follow-chunk="1">1</button>
+    <button type="button" data-follow-chunk="2">2</button>
+    <button type="button" data-follow-chunk="3">3</button>
+  </div>
+  <div class="mr-diagram"></div>
+  <div class="mpi-controls">
+    <button type="button" data-next>Next exchange</button
+    ><button type="button" data-reset>Reset</button><span data-sent></span>
+  </div>
+  <p class="mpi-status" data-status aria-live="polite"></p>
+  <figcaption>
+    Choose a chunk and follow its colored arrow. The receiving device adds it to its own value
+    during reduce-scatter, then just copies it during all-gather. All four chunks move at each step;
+    the one you selected is highlighted.
+  </figcaption>
+  <noscript
+    >Four devices need three reduce-scatter exchanges and three all-gather exchanges. Each exchange
+    sends V/4 bytes per device, for a total of 1.5V.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/ring.js' | relative_url }}"></script>

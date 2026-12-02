@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="{{ '/_vis_code/mpi/style.css' | relative_url }}" />
+<script defer src="{{ '/_vis_code/mpi/shared.js' | relative_url }}"></script>
+<figure
+  class="mpi-vis"
+  id="mpi-placements"
+  aria-label="Compare replication and sharding of one array across four devices"
+>
+  <div class="mp-source">
+    <div>
+      <h4>One array</h4>
+      <div class="mp-array" data-source></div>
+    </div>
+    <span class="mpi-note">Click an entry to find its copies.</span>
+  </div>
+  <div class="mpi-two">
+    <section>
+      <h4>Replicated</h4>
+      <div class="mp-devices" data-placement="replicated"></div>
+      <p class="mpi-note">16 entries per device</p>
+    </section>
+    <section>
+      <h4>Sharded</h4>
+      <div class="mp-devices" data-placement="sharded"></div>
+      <p class="mpi-note">4 entries per device</p>
+    </section>
+  </div>
+  <figcaption>
+    Replication puts the whole array on every device. Sharding gives each device a different piece.
+    Click an entry: you’ll find four copies on the left and one on the right.
+  </figcaption>
+  <noscript
+    >All four devices store all 16 entries when replicated. When sharded, each device stores four
+    entries.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/placements.js' | relative_url }}"></script>

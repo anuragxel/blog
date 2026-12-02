@@ -25,12 +25,7 @@ That is **16 bytes per parameter** of *state*, before a single activation is com
 
 Before MPI, systems such as PVM, Intel's NX, Express, and PARMACS offered different interfaces for many of the same communication patterns. The MPI Forum standardized a common interface in 1994 {% cite mpiforum1994 %}. The problems were familiar: distribute some data, assemble pieces held on different machines, or combine results computed independently. These are also the operations we need to train a model across devices.
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling1-placements.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling1-placements.png' | relative_url }}" width="640" height="490" loading="lazy" alt="The same picture on four devices: replication puts the entire picture on each device, while sharding distributes its four quarters across the devices.">
-  </a>
-  <figcaption>With replication, every device stores the same array. With sharding, each device stores a different part of it.</figcaption>
-</figure>
+{% include mpi-placements.html %}
 
 A **collective** is a communication operation that every process in a group takes part in. For this post, think of one process per device, and call a process's index within the group its **rank**. For each operation, we'll just track what each device holds before and after.
 
@@ -42,18 +37,7 @@ A **collective** is a communication operation that every process in a group take
 
 Here's a concrete example on two devices. Every operation starts from the arrays in the first row.
 
-<div class="collectives-table" markdown="1" role="region" aria-label="Collective operations on two devices" tabindex="0">
-
-| Operation / state | Device 0 | Device 1 |
-| :--- | :---: | :---: |
-| **Starting arrays** | `[1, 2]` | `[3, 4]` |
-| Broadcast (root: device 0) | `[1, 2]` | `[1, 2]` |
-| All-gather | `[1, 2, 3, 4]` | `[1, 2, 3, 4]` |
-| All-reduce (sum) | `[4, 6]` | `[4, 6]` |
-| Reduce-scatter (sum) | `[4]` | `[6]` |
-| All-to-all (one element per block) | `[1, 3]` | `[2, 4]` |
-
-</div>
+{% include mpi-collectives.html %}
 
 The all-reduce and reduce-scatter rows reveal a useful identity:
 
@@ -62,6 +46,8 @@ $$\texttt{all-reduce} \;=\; \texttt{reduce-scatter} \;+\; \texttt{all-gather}$$
 Reduce-scatter leaves `[4]` on device 0 and `[6]` on device 1. All-gathering those results gives `[4, 6]` to both devices, which is also the result of all-reduce. This decomposition will be useful when we get to FSDP.
 
 ### Understanding the communication cost model through ring all-reduce
+
+{% include mpi-ring.html %}
 
 The implementation of the collectives determines the communication overhead. Consider a ring implementation of all-reduce {% cite thakur2005optimization patarasuk2009bandwidth %} over $N$ devices with an input array of $V$ bytes per device. Arrange the devices in a ring and divide the input array into equal chunks, one per device, of $V/N$ bytes apiece. A reduce-scatter circulates and accumulates the chunks for $N-1$ steps, followed by an all-gather that circulates the completed chunks for another $N-1$. Counting bytes sent per device, the volume is
 
@@ -85,12 +71,7 @@ A few things to note. First, overlapping makes DP fast in practice: gradients ar
 
 ## FSDP: reschedule the all-reduce
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling1-fsdp.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling1-fsdp.png' | relative_url }}" width="640" height="515" loading="lazy" alt="Two device memories start with different colored parameter shards. All-gather temporarily gives both devices the full layer for computation. Freeing the temporary copies leaves the original shards.">
-  </a>
-  <figcaption>Each device gathers the layer’s weights for the forward pass, then keeps only the shard it owns.</figcaption>
-</figure>
+{% include mpi-fsdp.html %}
 
 ZeRO's key observation {% cite rajbhandari2020zero %} is that no device needs to store and update the whole model. Dividing $P$ parameters across $N$ devices gives each device ownership of $P/N$ parameters and the corresponding gradients and optimizer state. Before a layer runs, its parameter shards are gathered into a temporary full copy on every device. After backward, gradient contributions are summed and partitioned so the owners can update their local parameters.
 
@@ -100,12 +81,7 @@ Under this schedule, the temporary full weights are discarded after forward and 
 
 ## Tensor parallelism: shard the matmul
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling1-tensor-parallel.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling1-tensor-parallel.png' | relative_url }}" width="640" height="565" loading="lazy" alt="Each square is an array element. A is 4 by 6, split into 4 by 3 column slices. B is 6 by 4, split into matching 3 by 4 row slices. On each device, the same 3 by 4 X times its A slice produces a 3 by 3 hidden array after GeLU. Multiplying by its B slice produces a 3 by 4 partial output. All-reduce sums these into the 3 by 4 Y, replicated on both devices.">
-  </a>
-  <figcaption>Each device produces a 3 × 4 partial output. All-reduce adds them elementwise, so the final output is also 3 × 4 and is available on both devices.</figcaption>
-</figure>
+{% include mpi-tensor.html %}
 
 DP and FSDP divide the batch, but each device still executes the full model for its local microbatch. Tensor parallelism (TP) instead partitions weight matrices so that devices share a layer's FLOPs and intermediate activations {% cite shoeybi2019megatron %}.
 
@@ -115,12 +91,7 @@ These collectives operate on arrays of size $\text{microbatch} \times \text{sequ
 
 ## Pipeline parallelism: the assembly line
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling1-pipeline.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling1-pipeline.png' | relative_url }}" width="640" height="470" loading="lazy" alt="GPipe and 1F1B schedules for four microbatches on three devices, with device names on the left and layer ranges on the right. Numbers 1 through 4 identify microbatches. Hatched blue blocks are forward work, hatched green blocks are backward work, and gray cells are idle. GPipe groups forwards before backwards, while 1F1B alternates them after warmup.">
-  </a>
-  <figcaption>The numbers follow four microbatches through the pipeline. 1F1B alternates forward and backward passes after warmup, allowing it to free saved activations sooner than GPipe.</figcaption>
-</figure>
+{% include mpi-pipeline.html %}
 
 The fourth strategy shards by *depth*. Split the model into $S$ stages, each owning a consecutive group of layers. Data flows through the stages like an assembly line. Between stages there are no collectives, only point-to-point handoffs of boundary activations ($\text{microbatch} \times \text{seq} \times \text{hidden}$ elements forward, with a similarly shaped activation gradient backward) between neighboring stages. Each transfer only crosses one boundary, so the volume is usually small, which makes pipeline parallelism a good fit for slower links.
 

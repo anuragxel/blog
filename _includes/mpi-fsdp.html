@@ -1,0 +1,27 @@
+<figure
+  class="mpi-vis"
+  id="mpi-fsdp"
+  aria-label="Follow one FSDP layer through forward, backward, and an optimizer update"
+>
+  <div class="mpi-step-heading">
+    <h4 data-phase></h4>
+    <span class="mpi-note" data-progress></span>
+  </div>
+  <div class="mpi-two mf-devices"></div>
+  <div class="mpi-controls">
+    <button type="button" data-next>Next: all-gather</button
+    ><button type="button" data-reset>Reset</button>
+  </div>
+  <p class="mpi-status" data-status aria-live="polite"></p>
+  <figcaption>
+    Follow one layer through a training step. The full weights appear when a device needs to
+    compute, then disappear. Its owned weights and Adam state stay local; reduce-scatter brings the
+    gradient contributions back to their owners.
+  </figcaption>
+  <noscript
+    >Each of two devices owns half the weights and Adam state. All-gather temporarily restores the
+    full layer for forward and backward. Reduce-scatter returns averaged gradient shards to the
+    owners.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/fsdp.js' | relative_url }}"></script>

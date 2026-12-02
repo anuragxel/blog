@@ -1,0 +1,33 @@
+<figure class="mpi-vis" id="mpi-collectives" aria-label="Trace five MPI collectives on two devices">
+  <div class="mpi-choices" role="group" aria-label="Collective operation">
+    <button type="button" data-operation="broadcast">Broadcast</button>
+    <button type="button" data-operation="gather">All-gather</button>
+    <button type="button" data-operation="reduce" aria-pressed="true">All-reduce</button>
+    <button type="button" data-operation="scatter">Reduce-scatter</button>
+    <button type="button" data-operation="alltoall">All-to-all</button>
+  </div>
+  <div class="mc-diagram">
+    <svg class="mc-links" aria-hidden="true"></svg>
+    <div class="mc-row" data-before></div>
+    <div class="mc-direction" aria-hidden="true">↓</div>
+    <div class="mc-row" data-after></div>
+  </div>
+  <div class="mpi-controls">
+    <label data-root-control hidden
+      >Root
+      <select aria-label="Broadcast root" data-root>
+        <option value="0">Device 0</option>
+        <option value="1">Device 1</option>
+      </select></label
+    ><span class="mc-calculation" data-calculation aria-live="polite"></span>
+  </div>
+  <figcaption data-caption>
+    All-reduce adds matching entries and gives the result to both devices. Click a result to see the
+    entries that produced it.
+  </figcaption>
+  <noscript
+    >Starting from [1, 2] and [3, 4], all-reduce produces [4, 6] on both devices. Reduce-scatter
+    leaves [4] on device 0 and [6] on device 1.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/mpi/collectives.js' | relative_url }}"></script>
