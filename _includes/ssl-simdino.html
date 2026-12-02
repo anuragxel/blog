@@ -1,0 +1,42 @@
+<figure
+  class="ssl-vis"
+  id="ssl-simdino"
+  aria-label="Compare matching crop pairs that collapse to one point, lie on one line, or spread across a plane"
+>
+  <div class="ss-layout">
+    <section>
+      <h4>Two crops per image</h4>
+      <div class="ss-images"></div>
+      <p class="ssl-small" data-ssl-tex="z_s = z_t"></p>
+    </section>
+    <div class="ss-plot" role="img" aria-label="Student and teacher embeddings"></div>
+    <section class="ss-measures" aria-live="polite">
+      <div>
+        <span data-ssl-tex="\tfrac12\lVert z_s-z_t\rVert_2^2"></span
+        ><strong data-alignment>0.00</strong
+        ><span class="ssl-small">Student and teacher agree</span>
+      </div>
+      <div>
+        <span data-ssl-tex="R(Z_s)"></span><strong data-rate></strong
+        ><span class="ssl-track"><span data-rate-bar></span></span
+        ><span class="ssl-small">Larger value lowers the loss</span>
+      </div>
+    </section>
+  </div>
+  <div class="ssl-controls ss-presets" role="group" aria-label="Embedding arrangement">
+    <button type="button" data-preset="collapsed" aria-pressed="true">One point</button>
+    <button type="button" data-preset="line" aria-pressed="false">Opposite ends</button>
+    <button type="button" data-preset="spread" aria-pressed="false">Spread out</button>
+  </div>
+  <figcaption>
+    Click “One point”: the student and teacher agree, but every image gets the same embedding. Click
+    “Spread out”: they still agree, and the images get different embeddings. SimDINO prefers this
+    because <span data-ssl-tex="R(Z_s)"></span> is larger.
+  </figcaption>
+  <noscript
+    >For four normalized embeddings in two dimensions with epsilon 0.5, the coding rate is 1.10 at
+    one point or opposite ends of a line, and 1.61 for points evenly spaced around the circle.
+    Crop-matching error is zero in every case.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/visual-ssl/simdino.js' | relative_url }}"></script>

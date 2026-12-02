@@ -1,0 +1,71 @@
+<figure
+  class="ssl-vis"
+  id="ssl-masking"
+  aria-label="Mask image patches and compare the tokens processed by MAE and SimMIM"
+>
+  <div class="sm-layout">
+    <section class="sm-input">
+      <h4>Hide patches</h4>
+      <div class="sm-grid" data-input-grid></div>
+      <p class="ssl-small"><span data-hidden-count></span> of 16 hidden</p>
+    </section>
+    <div class="sm-methods">
+      <section class="sm-method" data-method="mae">
+        <div>
+          <h4>MAE</h4>
+          <div class="sm-tokens" data-encoder-tokens></div>
+          <p class="ssl-small"><strong data-encoder-count></strong> tokens enter encoder</p>
+        </div>
+        <span class="ssl-arrow" aria-hidden="true">→</span>
+        <div class="sm-model">
+          <div class="ssl-block">Encoder</div>
+          <span class="ssl-arrow" aria-hidden="true">↓</span>
+          <div class="ssl-block sm-decoder">
+            Decoder<span class="ssl-small">+ <span data-mask-count></span> mask tokens</span>
+          </div>
+        </div>
+      </section>
+      <section class="sm-method" data-method="simmim">
+        <div>
+          <h4>SimMIM</h4>
+          <div class="sm-tokens" data-encoder-tokens></div>
+          <p class="ssl-small"><strong data-encoder-count></strong> tokens enter encoder</p>
+        </div>
+        <span class="ssl-arrow" aria-hidden="true">→</span>
+        <div class="sm-model">
+          <div class="ssl-block">Encoder</div>
+          <span class="ssl-arrow" aria-hidden="true">↓</span>
+          <div class="ssl-block sm-decoder">Linear head</div>
+        </div>
+      </section>
+    </div>
+    <section class="sm-target">
+      <h4>Pixels to predict</h4>
+      <div class="sm-grid" data-target-grid></div>
+      <p class="ssl-small">Loss on hidden patches only.</p>
+    </section>
+  </div>
+  <div class="ssl-controls">
+    <label
+      >Mask
+      <select aria-label="Fraction of masked image patches" data-mask-ratio>
+        <option value="4">25%</option>
+        <option value="8">50%</option>
+        <option value="12" selected>75%</option>
+        <option value="custom" disabled>Custom</option>
+      </select></label
+    >
+    <button type="button" data-shuffle>New mask</button>
+    <span class="ssl-small"><span class="sm-mask-key"></span> Mask token</span>
+  </div>
+  <figcaption>
+    Click patches on the left to hide them. MAE’s encoder processes only what’s visible, so its
+    token count falls as you hide more. SimMIM’s encoder still processes all 16 positions. Both
+    models have to predict the pixels you hid.
+  </figcaption>
+  <noscript
+    >With 12 of 16 patches hidden, MAE encodes 4 visible tokens. SimMIM encodes all 16
+    positions.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/visual-ssl/masking.js' | relative_url }}"></script>

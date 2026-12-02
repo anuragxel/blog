@@ -1,0 +1,62 @@
+<figure
+  class="ssl-vis"
+  id="ssl-dino"
+  aria-label="Step through a student gradient update and then the teacher's moving-average update"
+>
+  <div class="sd-flow">
+    <div class="sd-crop">
+      <div data-teacher-crop></div>
+      <span class="ssl-small">Global crop</span>
+    </div>
+    <span class="ssl-arrow" aria-hidden="true">→</span>
+    <div class="ssl-block sd-model" data-teacher-model>
+      <h4>Teacher</h4>
+      <span data-ssl-tex="\theta_t"></span><span class="ssl-small">No gradients</span>
+    </div>
+    <span class="ssl-arrow" aria-hidden="true">→</span>
+    <div>
+      <div class="ssl-small sd-bin-title" data-ssl-tex="P_t(x)"></div>
+      <div class="sd-distribution" data-teacher-output></div>
+    </div>
+    <div class="sd-bridge sd-ema">
+      <span aria-hidden="true">↑</span><span>Update teacher (EMA)</span>
+    </div>
+    <div class="sd-bridge sd-match">
+      <span aria-hidden="true">↓</span><span>Match the teacher</span>
+    </div>
+    <div class="sd-crop">
+      <div data-student-crop></div>
+      <span class="ssl-small">Local crop</span>
+    </div>
+    <span class="ssl-arrow" aria-hidden="true">→</span>
+    <div class="ssl-block sd-model" data-student-model>
+      <h4>Student</h4>
+      <span data-ssl-tex="\theta_s"></span><span class="ssl-small">Gradient update</span>
+    </div>
+    <span class="ssl-arrow" aria-hidden="true">→</span>
+    <div>
+      <div class="ssl-small sd-bin-title" data-ssl-tex="P_s(x')"></div>
+      <div class="sd-distribution" data-student-output></div>
+    </div>
+  </div>
+  <div class="ssl-controls">
+    <button type="button" data-train>1. Train student</button>
+    <button type="button" data-update disabled>2. Update teacher</button>
+    <button type="button" data-reset>Reset</button>
+    <span class="ssl-small">EMA: 90% old teacher + 10% student</span>
+  </div>
+  <p class="ssl-status" aria-live="polite" data-status>
+    Watch the student’s bars when you click “Train student”.
+  </p>
+  <figcaption>
+    Click “Train student”: <span data-ssl-tex="P_s"></span> moves toward
+    <span data-ssl-tex="P_t"></span>, while the teacher stays fixed. Then click “Update teacher”:
+    its weights move a little toward the student’s. Repeat to see the teacher follow more slowly.
+    This example uses four prototypes.
+  </figcaption>
+  <noscript
+    >The teacher provides a fixed target for the student update. Afterward, the teacher's parameters
+    follow a moving average of the student's parameters.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/visual-ssl/dino.js' | relative_url }}"></script>

@@ -20,12 +20,7 @@ The failure mode of this era was *proxy mismatch*. The network is free to solve 
 
 ## Contrastive learning: SimCLR
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling0-simclr.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling0-simclr.png' | relative_url }}" width="640" height="310" loading="lazy" alt="Two distinct crops of one mountain and tree scene pass through a shared encoder and land close together, while a boat and a house land farther away.">
-  </a>
-  <figcaption>SimCLR brings embeddings of two crops from the same image closer together and pushes embeddings of different images apart.</figcaption>
-</figure>
+{% include ssl-simclr.html %}
 
 SimCLR {% cite chen2020simple %} is instance discrimination stripped to its minimal form. Take a batch of $B$ images, augment each one twice (random crop, color jitter, blur), and push all $2B$ views through an encoder $f$ and a small MLP projection head $g$ to get embeddings $z = g(f(x))$. For a positive pair $(i, j)$ consisting of two views of the same image, the loss is
 
@@ -45,12 +40,7 @@ There are three design decisions in SimCLR I like thinking about:
 
 ## Masked image modeling: MAE and SimMIM
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling0-mae-simmim.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling0-mae-simmim.png' | relative_url }}" width="640" height="335" loading="lazy" alt="MAE sends only visible scene patches through its encoder and adds blank mask tokens at the decoder. SimMIM carries blank positions through its encoder. Both predict the missing scene content.">
-  </a>
-  <figcaption>MAE only sends visible patches through the encoder. SimMIM includes the masked positions too.</figcaption>
-</figure>
+{% include ssl-masking.html %}
 
 The second family imports the BERT recipe {% cite devlin2019bert %}: hide part of the input and predict the hidden part, i.e., use some kind of inpainting mechanism for supervision. The lineage in vision is older: denoising autoencoders {% cite vincent2008extracting %} and the inpainting Context Encoder {% cite pathak2016context %} are good examples. The Vision Transformer {% cite dosovitskiy2021image %} helped make masked image modeling effective at scale.
 
@@ -68,12 +58,7 @@ over the masked set $\mathcal{M}$ only, where $x_i$ is the (per-patch normalized
 
 ## Self-distillation: DINO
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling0-dino.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling0-dino.png' | relative_url }}" width="640" height="325" loading="lazy" alt="A teacher sees a large scene crop and a student sees a smaller crop. Their output distributions match. A dashed EMA arrow leads from student weights to teacher weights.">
-  </a>
-  <figcaption>Here, the student sees a smaller crop and learns to match the teacher, whose weights follow a moving average of the student’s.</figcaption>
-</figure>
+{% include ssl-dino.html %}
 
 The third family is strange because, on paper, it feels like it shouldn't work. DINO {% cite caron2021emerging %} casts the self-supervised learning problem as knowledge distillation {% cite hinton2015distilling %} with no pretrained teacher and two asymmetric branches, unlike the (usual) symmetric branches in contrastive methods. The teacher is the student's own exponential moving average (EMA). That makes it *self*-distillation (an idea with roots in Mean Teacher from semi-supervised learning {% cite tarvainen2017mean %}). Both networks output a distribution over $K$ prototypes ($K$ is large in practice), and the student matches the teacher's distribution with a cross-entropy loss:
 
@@ -92,12 +77,7 @@ Balancing these two heuristics is tricky and fragile. There's also the headache 
 
 ### SimDINO: Deleting the training stability tricks
 
-<figure class="concept-figure">
-  <a href="{{ '/assets/images/scaling/scaling0-simdino.png' | relative_url }}">
-    <img src="{{ '/assets/images/scaling/scaling0-simdino.png' | relative_url }}" width="640" height="305" loading="lazy" alt="Illustrative unit-sphere geometry shows three scenes mapping to the same point under collapse and to distinct directions when spread out. Blue rings and green centers represent matching view pairs.">
-  </a>
-  <figcaption>Matching views can still collapse to the same embedding. SimDINO discourages this by also rewarding embeddings that spread out.</figcaption>
-</figure>
+{% include ssl-simdino.html %}
 
 SimDINO {% cite wu2025simplifying %} asks whether many of DINO's collapse-prevention mechanisms can be replaced with a *direct* penalty on collapsed representations. The authors repurpose a mechanism known as the coding rate {% cite yu2020learning %}. For a batch of $n$ student embeddings $Z \in \mathbb{R}^{d \times n}$, the coding rate is
 
