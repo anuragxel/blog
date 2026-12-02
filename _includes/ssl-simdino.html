@@ -1,20 +1,22 @@
 <figure
   class="ssl-vis"
   id="ssl-simdino"
-  aria-label="Compare matching crop pairs that collapse to one point, lie on one line, or spread across a plane"
+  aria-label="Compare student and teacher embeddings that collapse or spread out"
 >
   <div class="ss-layout">
     <section>
       <h4>Two crops per image</h4>
       <div class="ss-images"></div>
-      <p class="ssl-small" data-ssl-tex="z_s = z_t"></p>
+      <div class="ss-model-legend">
+        <span><i class="ss-student-dot"></i> Student <span data-ssl-tex="z_s"></span></span>
+        <span><i class="ss-teacher-dot"></i> Teacher <span data-ssl-tex="z_t"></span></span>
+      </div>
     </section>
     <div class="ss-plot" role="img" aria-label="Student and teacher embeddings"></div>
     <section class="ss-measures" aria-live="polite">
       <div>
-        <span data-ssl-tex="\tfrac12\lVert z_s-z_t\rVert_2^2"></span
-        ><strong data-alignment>0.00</strong
-        ><span class="ssl-small">Student and teacher agree</span>
+        <span data-ssl-tex="\tfrac12\lVert z_s-z_t\rVert_2^2"></span><strong data-alignment></strong
+        ><span class="ssl-small">Student and teacher embeddings are close.</span>
       </div>
       <div>
         <span data-ssl-tex="R(Z_s)"></span><strong data-rate></strong
@@ -24,19 +26,19 @@
     </section>
   </div>
   <div class="ssl-controls ss-presets" role="group" aria-label="Embedding arrangement">
-    <button type="button" data-preset="collapsed" aria-pressed="true">One point</button>
+    <button type="button" data-preset="collapsed" aria-pressed="false">Collapsed</button>
     <button type="button" data-preset="line" aria-pressed="false">Opposite ends</button>
-    <button type="button" data-preset="spread" aria-pressed="false">Spread out</button>
+    <button type="button" data-preset="spread" aria-pressed="true">Spread out</button>
   </div>
   <figcaption>
-    Click “One point”: the student and teacher agree, but every image gets the same embedding. Click
-    “Spread out”: they still agree, and the images get different embeddings. SimDINO prefers this
-    because <span data-ssl-tex="R(Z_s)"></span> is larger.
+    The student and teacher embeddings stay close in every case. In “Collapsed,” all the images get
+    the same student embedding. “Spread out” gives different images different embeddings and
+    increases <span data-ssl-tex="R(Z_s)"></span>.
   </figcaption>
   <noscript
-    >For four normalized embeddings in two dimensions with epsilon 0.5, the coding rate is 1.10 at
-    one point or opposite ends of a line, and 1.61 for points evenly spaced around the circle.
-    Crop-matching error is zero in every case.</noscript
+    >Each of four images has a student embedding and a nearby teacher embedding. Their alignment
+    term is about 0.020 in every arrangement. The coding rate of the student embeddings is 1.10 when
+    collapsed or at opposite ends, and 1.61 when spread around the circle.</noscript
   >
 </figure>
 <script defer src="{{ '/_vis_code/visual-ssl/simdino.js' | relative_url }}"></script>

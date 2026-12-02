@@ -87,7 +87,7 @@ This measures how spread out the embeddings are, at a scale set by $\epsilon$. I
 
 $$\mathcal{L}_{\mathrm{SimDINO}} = \mathbb{E}\left[\, \tfrac12\lVert z_s-z_t\rVert_2^2\right] \; - \; \gamma \, R(Z_s)$$
 
-Like negatives in contrastive learning, the $\log\det$ term pushes embeddings to spread out.
+Like negatives in contrastive learning, the $R(Z)$ term pushes embeddings to spread out.
 
 ## Shortcuts and collapse
 

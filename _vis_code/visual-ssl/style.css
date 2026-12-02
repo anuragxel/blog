@@ -55,7 +55,7 @@
   opacity: 0.4;
   cursor: default;
 }
-.ssl-vis button[aria-pressed="true"] {
+.ssl-vis button[aria-pressed='true'] {
   border-color: var(--ssl-blue);
   background: #eaf0fe;
   color: #244ea8;
@@ -66,7 +66,7 @@
   outline: 2px solid var(--ssl-blue);
   outline-offset: 3px;
 }
-.ssl-vis input[type="range"] {
+.ssl-vis input[type='range'] {
   width: 100%;
   accent-color: var(--ssl-blue);
   display: block;
@@ -306,15 +306,15 @@
 .sm-grid button > span {
   display: none;
 }
-.sm-grid button[aria-pressed="true"] .ssl-scene {
+.sm-grid button[aria-pressed='true'] .ssl-scene {
   visibility: hidden;
 }
-.ssl-vis .sm-grid button[aria-pressed="true"] {
+.ssl-vis .sm-grid button[aria-pressed='true'] {
   background: #e7e8ec;
   border-color: #bfc2ca;
   color: #7b8089;
 }
-.sm-grid button[aria-pressed="true"] > span {
+.sm-grid button[aria-pressed='true'] > span {
   display: grid;
   position: absolute;
   inset: 0;
@@ -479,6 +479,32 @@
 .ss-pair .ssl-scene {
   min-width: 0;
   border-bottom: 3px solid var(--ssl-item);
+}
+.ss-model-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.ss-model-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ss-student-dot,
+.ss-teacher-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #52525b;
+  border-radius: 50%;
+}
+.ss-student-dot {
+  background: #52525b;
+}
+.ss-teacher-dot {
+  background: white;
 }
 .ss-plot svg {
   width: 100%;
