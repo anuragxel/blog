@@ -73,6 +73,8 @@ Collapse prevention is where DINO gets weird. With no negative samples and no re
 - **Centering**: Subtract a running mean $c \leftarrow m c + (1-m) \frac{1}{B}\sum_i g_{\theta_t}(x_i)$ from teacher logits. This prevents any single bin from dominating but pushes the learning dynamics toward the uniform solution.
 - **Sharpening**: Use a teacher temperature $\tau_t < \tau_s$ (with its own warmup schedule). This prevents the uniform solution but pushes toward a delta solution.
 
+{% include ssl-dino-collapse.html %}
+
 Balancing these two heuristics is tricky and fragile. There's also the headache of tuning the EMA schedule, the temperature schedules, weight-decay schedules, and the last-layer freezing tricks. While the method works spectacularly (the emergent attention-map segmentation in DINO and the DINOv2 {% cite oquab2024dinov2 %} features are absolutely beautiful, especially with registers {% cite darcet2024vision %}), it is a stack of empirically discovered training stability tricks. The DINO paper shows empirically that you need both centering and sharpening to avoid the two forms of collapse, but as far as I know, why the combination works is still not fully settled.
 
 ### SimDINO: Deleting the training stability tricks

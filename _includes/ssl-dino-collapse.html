@@ -1,0 +1,38 @@
+<figure
+  class="ssl-vis"
+  id="ssl-dino-collapse"
+  aria-label="Change centering and teacher temperature to compare DINO outputs for four images"
+>
+  <div class="dc-images"></div>
+  <div class="ssl-controls">
+    <div class="dc-centering">
+      <button type="button" data-centering aria-pressed="false">Centering: off</button>
+      <span class="ssl-small" data-center-operation data-ssl-tex="g_{\theta_t}(x)"></span>
+    </div>
+    <label class="ssl-range">
+      <span data-ssl-tex="\tau_t"></span> <output data-temperature-value></output>
+      <input
+        type="range"
+        min="0.04"
+        max="1"
+        step="0.01"
+        value="0.04"
+        aria-label="Teacher temperature"
+        data-temperature
+      />
+      <span class="dc-range-labels"><span>Sharper</span><span>Flatter</span></span>
+    </label>
+  </div>
+  <p class="ssl-status" data-status aria-live="polite"></p>
+  <figcaption>
+    Without centering, lowering <span data-ssl-tex="\tau_t"></span> makes all four images favor
+    prototype 1. Turn centering on: high <span data-ssl-tex="\tau_t"></span> gives nearly uniform
+    outputs, while low <span data-ssl-tex="\tau_t"></span> sharpens the differences between images.
+    These logits are fixed, and <span data-ssl-tex="c"></span> is their running mean.
+  </figcaption>
+  <noscript
+    >Centering removes a preference for prototype 1 shared by all four images. A lower teacher
+    temperature then sharpens the remaining differences between their outputs.</noscript
+  >
+</figure>
+<script defer src="{{ '/_vis_code/visual-ssl/collapse.js' | relative_url }}"></script>

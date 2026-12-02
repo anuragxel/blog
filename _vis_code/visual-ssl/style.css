@@ -453,6 +453,90 @@
   color: #277752;
   font-weight: 600;
 }
+.dc-images {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  padding: 22px 0;
+  border-block: 1px solid var(--ssl-line);
+}
+.dc-photo {
+  width: 90px;
+  height: 72px;
+  margin: 0 auto;
+}
+.dc-output-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 12px;
+  gap: 4px;
+  font-size: 13px;
+}
+.dc-output-label > :first-child {
+  color: var(--ssl-muted);
+  font-size: 19px;
+}
+.dc-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 170px;
+  margin: 0 auto;
+}
+.dc-bin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.dc-percent {
+  color: var(--ssl-muted);
+  font-size: 11px;
+}
+.dc-bar {
+  position: relative;
+  width: 100%;
+  max-width: 25px;
+  height: 90px;
+  background: #f0f1f3;
+  border-bottom: 1px solid #bcbcc5;
+}
+.dc-bar > span {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: var(--ssl-item);
+  transition: height 220ms;
+}
+.dc-axis-label {
+  display: block;
+  text-align: center;
+  margin-top: 5px;
+}
+.dc-centering {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 160px;
+}
+.dc-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ssl-muted);
+  margin-top: 5px;
+}
+#ssl-dino-collapse .ssl-controls {
+  justify-content: center;
+  gap: 24px 50px;
+}
+#ssl-dino-collapse .ssl-status {
+  text-align: center;
+}
 .ss-layout {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr) 180px;
@@ -547,6 +631,23 @@
   }
 }
 @media (max-width: 760px) {
+  .dc-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .dc-bars {
+    gap: 6px;
+  }
+  .dc-photo {
+    width: 75px;
+    height: 60px;
+  }
+  .dc-bar {
+    height: 70px;
+  }
+  .dc-centering {
+    min-width: 120px;
+  }
   .ssl-vis {
     width: 100%;
     left: 0;
